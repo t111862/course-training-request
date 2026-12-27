@@ -26,7 +26,7 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
       <DateTile date={request.startsOn} label={fields.starts} locale={locale} />
 
       <div>
-        <h2 className="font-semibold">{request.course[locale]}</h2>
+        <h2 className="font-semibold wrap-anywhere">{request.course[locale]}</h2>
         <p className="text-sm text-muted">
           <bdi>{request.id}</bdi>
         </p>
@@ -48,7 +48,7 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
           {formatCount(request.days, dictionary.days, locale)}
         </RequestField>
         <RequestField label={fields.cost}>
-          <span className="whitespace-nowrap tabular-nums">
+          <span className="tabular-nums">
             {formatNumber(request.cost, locale)} {dictionary.currency}
           </span>
         </RequestField>

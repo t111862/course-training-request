@@ -7,7 +7,28 @@ export type Dictionary = {
   siteDescription: string;
   skipToContent: string;
   language: { label: string; en: string; ar: string };
-  home: { title: string; intro: string };
+  home: { title: string; intro: string; newRequest: string; saved: string };
+  form: {
+    title: string;
+    intro: string;
+    employee: string;
+    employeePlaceholder: string;
+    course: string;
+    startsOn: string;
+    days: string;
+    cost: string;
+    costHint: string;
+    submit: string;
+    cancel: string;
+    saveFailed: string;
+    errors: {
+      employee: string;
+      course: string;
+      startsOn: string;
+      days: string;
+      cost: string;
+    };
+  };
   filters: {
     searchLabel: string;
     searchPlaceholder: string;
@@ -39,6 +60,30 @@ export const en: Dictionary = {
   home: {
     title: "Submitted requests",
     intro: "Every training request your employees have sent, newest first.",
+    newRequest: "New request",
+    saved: "Request submitted.",
+  },
+  form: {
+    title: "New request",
+    intro: "Fill in the training details and send them to your manager.",
+    employee: "Employee",
+    employeePlaceholder: "Choose an employee",
+    course: "Course name",
+    startsOn: "Start date",
+    days: "Duration in days",
+    cost: "Cost in KWD",
+    costHint: "Enter 0 if the course is free.",
+    submit: "Submit request",
+    cancel: "Cancel",
+    saveFailed:
+      "The request was not saved because this browser is blocking storage. Allow storage for this site and submit again.",
+    errors: {
+      employee: "Choose an employee.",
+      course: "Enter the course name.",
+      startsOn: "Choose today or a later date.",
+      days: "Enter a whole number from 1 to 365.",
+      cost: "Enter an amount from 0 to 99,999.",
+    },
   },
   filters: {
     searchLabel: "Search requests",

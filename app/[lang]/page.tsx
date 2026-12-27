@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
-import { RequestBrowser } from "@/components/request-browser";
-import { trainingRequests } from "@/data/requests";
+import { RequestBoard } from "@/components/request-board";
+import { primaryButton } from "@/lib/button-styles";
 import { getDictionary } from "@/lib/get-dictionary";
 import { hasLocale } from "@/lib/i18n";
 
@@ -12,12 +13,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <PageHeading title={dictionary.home.title} intro={dictionary.home.intro} />
-      <RequestBrowser
-        requests={trainingRequests}
-        locale={lang}
-        dictionary={dictionary}
-      />
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <PageHeading title={dictionary.home.title} intro={dictionary.home.intro} />
+        <Link
+          href={`/${lang}/new-request`}
+          className={`${primaryButton} shrink-0`}
+        >
+          {dictionary.home.newRequest}
+        </Link>
+      </div>
+      <RequestBoard locale={lang} dictionary={dictionary} />
     </>
   );
 }

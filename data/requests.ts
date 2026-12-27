@@ -32,6 +32,19 @@ function employee(number: number): Translated {
   return { en: `Employee ${number}`, ar: `موظف ${number}` };
 }
 
+/** Made-up employees offered in the New Request form. */
+export const sampleEmployees = [
+  { number: 103, department: departments.finance },
+  { number: 106, department: departments.hr },
+  { number: 108, department: departments.it },
+  { number: 109, department: departments.hr },
+  { number: 112, department: departments.it },
+  { number: 115, department: departments.service },
+  { number: 118, department: departments.service },
+  { number: 121, department: departments.operations },
+  { number: 124, department: departments.operations },
+].map((item) => ({ ...item, name: employee(item.number) }));
+
 /** Ordered newest first. */
 export const trainingRequests: TrainingRequest[] = [
   {

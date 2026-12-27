@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/dictionaries/en";
+import { primaryButton } from "@/lib/button-styles";
 
 type EmptyStateProps = { labels: Dictionary["empty"]; onClear: () => void };
 
@@ -10,7 +11,7 @@ export function EmptyState({ labels, onClear }: EmptyStateProps) {
       <button
         type="button"
         onClick={onClear}
-        className="mt-5 min-h-11 cursor-pointer rounded-lg bg-brand px-5 font-medium text-white"
+        className={`${primaryButton} mt-5`}
       >
         {labels.action}
       </button>

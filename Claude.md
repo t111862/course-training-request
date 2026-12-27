@@ -19,6 +19,7 @@ Built with Next.js (App Router), TypeScript and Tailwind CSS.
 - All visible text comes from `dictionaries/en.ts` and `dictionaries/ar.ts`. Never write text directly in a component. TypeScript fails if a translation is missing.
 - Use logical Tailwind classes (`ps-4`, `ms-auto`, `text-start`), not left/right ones, so layouts flip in Arabic.
 - Sample data is in `data/requests.ts`. People are labelled "Employee 101", not given names.
+- New requests are saved in the browser (`lib/request-store.ts`). There is no database yet.
 - Colours are defined once in `app/globals.css`.
 
 ## Checks
