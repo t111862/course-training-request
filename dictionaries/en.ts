@@ -1,3 +1,5 @@
+import type { Currency } from "@/data/requests";
+
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
   other: string;
 };
@@ -19,6 +21,7 @@ export type Dictionary = {
     days: string;
     cost: string;
     costHint: string;
+    currency: string;
     submit: string;
     cancel: string;
     saveFailed: string;
@@ -46,7 +49,7 @@ export type Dictionary = {
     cost: string;
     status: string;
   };
-  currency: string;
+  currencies: Record<Currency, string>;
   days: PluralForms;
   results: PluralForms;
   empty: { title: string; body: string; action: string };
@@ -79,8 +82,9 @@ export const en: Dictionary = {
         "The Hijri date and prayer times could not be loaded. You can still submit your request.",
     },
     days: "Duration in days",
-    cost: "Cost in KWD",
+    cost: "Course price",
     costHint: "Enter 0 if the course is free.",
+    currency: "Currency",
     submit: "Submit request",
     cancel: "Cancel",
     saveFailed:
@@ -106,10 +110,10 @@ export const en: Dictionary = {
     employee: "Employee",
     submitted: "Submitted",
     duration: "Duration",
-    cost: "Cost",
+    cost: "Price",
     status: "Status",
   },
-  currency: "KWD",
+  currencies: { KWD: "KWD", USD: "USD" },
   days: { one: "{count} day", other: "{count} days" },
   results: { one: "{count} request", other: "{count} requests" },
   empty: {

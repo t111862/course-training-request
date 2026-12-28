@@ -6,6 +6,11 @@ export const requestStatuses = ["pending", "approved", "rejected"] as const;
 
 export type RequestStatus = (typeof requestStatuses)[number];
 
+/** The first one is the default in the New Request form. */
+export const currencies = ["KWD", "USD"] as const;
+
+export type Currency = (typeof currencies)[number];
+
 type Translated = Record<Locale, string>;
 
 export type TrainingRequest = {
@@ -17,6 +22,7 @@ export type TrainingRequest = {
   startsOn: string;
   days: number;
   cost: number;
+  currency: Currency;
   status: RequestStatus;
 };
 
@@ -56,6 +62,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-02-07",
     days: 5,
     cost: 480,
+    currency: "KWD",
     status: "pending",
   },
   {
@@ -67,6 +74,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-17",
     days: 3,
     cost: 210,
+    currency: "KWD",
     status: "pending",
   },
   {
@@ -78,6 +86,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-12",
     days: 1,
     cost: 95,
+    currency: "KWD",
     status: "approved",
   },
   {
@@ -89,6 +98,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-03-01",
     days: 12,
     cost: 1250,
+    currency: "USD",
     status: "pending",
   },
   {
@@ -100,6 +110,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-19",
     days: 2,
     cost: 160,
+    currency: "KWD",
     status: "approved",
   },
   {
@@ -111,6 +122,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-24",
     days: 4,
     cost: 390,
+    currency: "KWD",
     status: "approved",
   },
   {
@@ -122,6 +134,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-02-14",
     days: 7,
     cost: 2400,
+    currency: "USD",
     status: "rejected",
   },
   {
@@ -133,6 +146,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-10",
     days: 2,
     cost: 180,
+    currency: "KWD",
     status: "approved",
   },
   {
@@ -144,6 +158,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-05",
     days: 1,
     cost: 60,
+    currency: "KWD",
     status: "approved",
   },
   {
@@ -155,6 +170,7 @@ export const trainingRequests: TrainingRequest[] = [
     startsOn: "2027-01-26",
     days: 2,
     cost: 220,
+    currency: "KWD",
     status: "rejected",
   },
 ];

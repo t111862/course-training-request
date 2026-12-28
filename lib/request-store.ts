@@ -20,7 +20,9 @@ const listeners = new Set<() => void>();
 function readSaved(): TrainingRequest[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
+    if (!Array.isArray(saved)) return [];
+    // Requests saved before currencies were added are all in KWD.
+    return saved.map((item) => ({ currency: "KWD", ...item }));
   } catch {
     return [];
   }

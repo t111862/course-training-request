@@ -26,8 +26,9 @@ export const ar: Dictionary = {
         "تعذّر تحميل التاريخ الهجري ومواقيت الصلاة. لا يزال بإمكانك تقديم الطلب.",
     },
     days: "المدة بالأيام",
-    cost: "التكلفة بالدينار الكويتي",
+    cost: "سعر الدورة",
     costHint: "أدخل 0 إذا كانت الدورة مجانية.",
+    currency: "العملة",
     submit: "تقديم الطلب",
     cancel: "إلغاء",
     saveFailed:
@@ -53,10 +54,10 @@ export const ar: Dictionary = {
     employee: "الموظف",
     submitted: "تاريخ التقديم",
     duration: "المدة",
-    cost: "التكلفة",
+    cost: "السعر",
     status: "الحالة",
   },
-  currency: "د.ك",
+  currencies: { KWD: "د.ك", USD: "دولار" },
   days: {
     one: "يوم واحد",
     two: "يومان",

@@ -1,4 +1,4 @@
-import { sampleEmployees } from "@/data/requests";
+import { currencies, sampleEmployees } from "@/data/requests";
 import type { NewRequest } from "@/lib/request-store";
 
 export const maxCourseLength = 120;
@@ -46,6 +46,7 @@ export function validateRequest(
   const startsOn = read("startsOn");
   const days = parseNumber(read("days"));
   const cost = parseNumber(read("cost"));
+  const currency = currencies.find((item) => item === form.get("currency"));
 
   const errors: RequestErrors = {};
   if (!person) errors.employee = true;
@@ -53,9 +54,9 @@ export function validateRequest(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startsOn) || startsOn < today)
     errors.startsOn = true;
   if (!Number.isInteger(days) || days < 1 || days > 365) errors.days = true;
-  if (!(cost >= 0 && cost <= 99_999)) errors.cost = true;
+  if (!currency || !(cost >= 0 && cost <= 99_999)) errors.cost = true;
 
-  if (!person || Object.keys(errors).length > 0) {
+  if (!person || !currency || Object.keys(errors).length > 0) {
     return { errors, request: null };
   }
   return {
@@ -68,6 +69,7 @@ export function validateRequest(
       startsOn,
       days,
       cost,
+      currency,
     },
   };
 }

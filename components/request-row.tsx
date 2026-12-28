@@ -49,7 +49,7 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
         </RequestField>
         <RequestField label={fields.cost}>
           <span className="tabular-nums">
-            {formatNumber(request.cost, locale)} {dictionary.currency}
+            {formatNumber(request.cost, locale)} {dictionary.currencies[request.currency]}
           </span>
         </RequestField>
         <RequestField label={fields.status}>

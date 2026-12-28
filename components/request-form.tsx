@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { DayInfoCard } from "@/components/day-info-card";
+import { PriceField } from "@/components/price-field";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
 import { sampleEmployees } from "@/data/requests";
@@ -20,13 +21,30 @@ import {
   type RequestFieldName,
 } from "@/lib/validate-request";
 
-type RequestFormProps = { locale: Locale; labels: Dictionary["form"] };
+const subscribeToNothing = () => () => {};
 
-export function RequestForm({ locale, labels }: RequestFormProps) {
+type RequestFormProps = {
+  locale: Locale;
+  labels: Dictionary["form"];
+  currencyNames: Dictionary["currencies"];
+};
+
+export function RequestForm({
+  locale,
+  labels,
+  currencyNames,
+}: RequestFormProps) {
   const router = useRouter();
   const [errors, setErrors] = useState<RequestErrors>({});
   const [startsOn, setStartsOn] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
+
+  // Only known in the browser: the page is built ahead of time, on another day.
+  const earliestStart = useSyncExternalStore(
+    subscribeToNothing,
+    getToday,
+    () => undefined,
+  );
 
   const errorFor = (name: RequestFieldName) =>
     errors[name] ? labels.errors[name] : undefined;
@@ -89,6 +107,7 @@ export function RequestForm({ locale, labels }: RequestFormProps) {
         <TextField
           name="startsOn"
           type="date"
+          min={earliestStart}
           label={labels.startsOn}
           error={errorFor("startsOn")}
           onChange={(event) => {
@@ -112,11 +131,10 @@ export function RequestForm({ locale, labels }: RequestFormProps) {
         label={labels.days}
         error={errorFor("days")}
       />
-      <TextField
-        name="cost"
-        inputMode="decimal"
-        autoComplete="off"
+      <PriceField
         label={labels.cost}
+        currencyLabel={labels.currency}
+        currencyNames={currencyNames}
         hint={labels.costHint}
         error={errorFor("cost")}
       />

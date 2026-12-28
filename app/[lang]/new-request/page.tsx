@@ -19,12 +19,16 @@ export default async function NewRequestPage({
 }: PageProps<"/[lang]/new-request">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { form } = getDictionary(lang);
+  const { form, currencies } = getDictionary(lang);
 
   return (
     <>
       <PageHeading title={form.title} intro={form.intro} />
-      <RequestForm locale={lang} labels={form} />
+      <RequestForm
+        locale={lang}
+        labels={form}
+        currencyNames={currencies}
+      />
     </>
   );
 }
