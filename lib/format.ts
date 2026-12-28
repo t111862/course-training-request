@@ -33,6 +33,15 @@ export function formatMonth(isoDate: string, locale: Locale) {
   return formatDatePart(isoDate, locale, { month: "short" });
 }
 
+/** Formats an HH:MM time on a 12-hour clock. */
+export function formatTime(time: string, locale: Locale) {
+  return formatDatePart(`1970-01-01T${time}:00Z`, locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export function formatNumber(value: number, locale: Locale) {
   return new Intl.NumberFormat(intlLocales[locale]).format(value);
 }

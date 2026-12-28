@@ -15,6 +15,7 @@ export type Dictionary = {
     employeePlaceholder: string;
     course: string;
     startsOn: string;
+    dayInfo: { hijri: string; dhuhr: string; asr: string; failed: string };
     days: string;
     cost: string;
     costHint: string;
@@ -70,6 +71,13 @@ export const en: Dictionary = {
     employeePlaceholder: "Choose an employee",
     course: "Course name",
     startsOn: "Start date",
+    dayInfo: {
+      hijri: "Hijri date",
+      dhuhr: "Dhuhr prayer",
+      asr: "Asr prayer",
+      failed:
+        "The Hijri date and prayer times could not be loaded. You can still submit your request.",
+    },
     days: "Duration in days",
     cost: "Cost in KWD",
     costHint: "Enter 0 if the course is free.",

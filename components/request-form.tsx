@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { DayInfoCard } from "@/components/day-info-card";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
 import { sampleEmployees } from "@/data/requests";
@@ -24,6 +25,7 @@ type RequestFormProps = { locale: Locale; labels: Dictionary["form"] };
 export function RequestForm({ locale, labels }: RequestFormProps) {
   const router = useRouter();
   const [errors, setErrors] = useState<RequestErrors>({});
+  const [startsOn, setStartsOn] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
 
   const errorFor = (name: RequestFieldName) =>
@@ -51,6 +53,7 @@ export function RequestForm({ locale, labels }: RequestFormProps) {
       return;
     }
     form.reset();
+    setStartsOn("");
     router.push(`/${locale}`);
   }
 
@@ -88,7 +91,19 @@ export function RequestForm({ locale, labels }: RequestFormProps) {
           type="date"
           label={labels.startsOn}
           error={errorFor("startsOn")}
+          onChange={(event) => {
+            const { value } = event.target;
+            // Past dates cannot be requested. This also skips half-typed years.
+            setStartsOn(value >= getToday() ? value : "");
+          }}
         />
+        {startsOn && (
+          <DayInfoCard
+            date={startsOn}
+            locale={locale}
+            labels={labels.dayInfo}
+          />
+        )}
       </div>
       <TextField
         name="days"
