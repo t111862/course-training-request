@@ -2,6 +2,8 @@
 
 A platform where employees submit training requests to their manager, in English and Arabic.
 
+Copy `.env.example` to `.env.local` and fill in the two Supabase values. Then run:
+
 ```bash
 npm install
 npm run dev

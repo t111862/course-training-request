@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ListMessage } from "@/components/list-message";
 import { PageHeading } from "@/components/page-heading";
 import { RequestBoard } from "@/components/request-board";
+import { SavedNotice } from "@/components/saved-notice";
 import { primaryButton } from "@/lib/button-styles";
 import { getDictionary } from "@/lib/get-dictionary";
 import { hasLocale } from "@/lib/i18n";
@@ -22,7 +25,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {dictionary.home.newRequest}
         </Link>
       </div>
-      <RequestBoard locale={lang} dictionary={dictionary} />
+      <SavedNotice message={dictionary.home.saved} />
+      <Suspense
+        fallback={<ListMessage role="status" title={dictionary.home.loading} />}
+      >
+        <RequestBoard locale={lang} dictionary={dictionary} />
+      </Suspense>
     </>
   );
 }

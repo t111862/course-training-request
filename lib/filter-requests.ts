@@ -23,7 +23,8 @@ export function searchRequests(
   return requests.filter((request) =>
     [
       request.id,
-      request.course[locale],
+      request.course,
+      request.translatedCourse ?? "",
       request.employee[locale],
       request.department[locale],
     ].some((field) => normalize(field).includes(term)),

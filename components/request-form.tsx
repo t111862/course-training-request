@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type FormEvent,
+} from "react";
+import { createRequest, type CreateRequestResult } from "@/app/actions";
 import { DayInfoCard } from "@/components/day-info-card";
 import { PriceField } from "@/components/price-field";
 import { SelectField } from "@/components/select-field";
@@ -11,7 +17,7 @@ import { sampleEmployees } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
 import { primaryButton, secondaryButton } from "@/lib/button-styles";
 import type { Locale } from "@/lib/i18n";
-import { addRequest } from "@/lib/request-store";
+import { setSavedRequest } from "@/lib/saved-request";
 import {
   getToday,
   maxCourseLength,
@@ -38,6 +44,7 @@ export function RequestForm({
   const [errors, setErrors] = useState<RequestErrors>({});
   const [startsOn, setStartsOn] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
+  const [isSaving, startSaving] = useTransition();
 
   // Only known in the browser: the page is built ahead of time, on another day.
   const earliestStart = useSyncExternalStore(
@@ -49,30 +56,45 @@ export function RequestForm({
   const errorFor = (name: RequestFieldName) =>
     errors[name] ? labels.errors[name] : undefined;
 
+  function showErrors(form: HTMLFormElement, found: RequestErrors) {
+    setErrors(found);
+    const firstInvalid = requestFields.find((name) => found[name]);
+    if (firstInvalid) {
+      form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
     const form = event.currentTarget;
-    const today = getToday();
-    const result = validateRequest(new FormData(form), today);
+    const data = new FormData(form);
+    const { errors: found, request } = validateRequest(data, getToday());
 
-    setErrors(result.errors);
+    showErrors(form, found);
     setSaveFailed(false);
+    if (!request) return;
 
-    if (!result.request) {
-      const firstInvalid = requestFields.find((name) => result.errors[name]);
-      form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
-      return;
-    }
+    startSaving(async () => {
+      let result: CreateRequestResult;
+      try {
+        result = await createRequest(data);
+      } catch {
+        // The server could not be reached.
+        result = { status: "failed" };
+      }
 
-    try {
-      addRequest(result.request, today);
-    } catch {
-      setSaveFailed(true);
-      return;
-    }
-    form.reset();
-    setStartsOn("");
-    router.push(`/${locale}`);
+      if (result.status === "failed") {
+        setSaveFailed(true);
+      } else if (result.status === "invalid") {
+        showErrors(form, result.errors);
+      } else {
+        setSavedRequest(result.request);
+        form.reset();
+        setStartsOn("");
+        router.push(`/${locale}`);
+      }
+    });
   }
 
   return (
@@ -146,8 +168,12 @@ export function RequestForm({
       )}
 
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
-        <button type="submit" className={primaryButton}>
-          {labels.submit}
+        <button
+          type="submit"
+          aria-disabled={isSaving}
+          className={`${primaryButton} aria-disabled:cursor-wait aria-disabled:opacity-70`}
+        >
+          {isSaving ? labels.submitting : labels.submit}
         </button>
         <Link href={`/${locale}`} className={secondaryButton}>
           {labels.cancel}

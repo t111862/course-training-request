@@ -26,7 +26,10 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
       <DateTile date={request.startsOn} label={fields.starts} locale={locale} />
 
       <div>
-        <h2 className="font-semibold wrap-anywhere">{request.course[locale]}</h2>
+        <h2 className="font-semibold wrap-anywhere">
+          <bdi>{request.translatedCourse ?? request.course}</bdi>
+          {request.translatedCourse && ` (${dictionary.translated})`}
+        </h2>
         <p className="text-sm text-muted">
           <bdi>{request.id}</bdi>
         </p>

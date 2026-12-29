@@ -10,6 +10,11 @@ export const ar: Dictionary = {
     intro: "جميع طلبات التدريب التي أرسلها موظفوك، من الأحدث إلى الأقدم.",
     newRequest: "طلب جديد",
     saved: "تم تقديم الطلب.",
+    loading: "جارٍ تحميل الطلبات…",
+    loadFailed: {
+      title: "تعذّر تحميل الطلبات",
+      body: "أعد تحميل الصفحة للمحاولة مرة أخرى.",
+    },
   },
   form: {
     title: "طلب جديد",
@@ -30,9 +35,10 @@ export const ar: Dictionary = {
     costHint: "أدخل 0 إذا كانت الدورة مجانية.",
     currency: "العملة",
     submit: "تقديم الطلب",
+    submitting: "جارٍ التقديم…",
     cancel: "إلغاء",
     saveFailed:
-      "لم يُحفظ الطلب لأن المتصفح يمنع التخزين. اسمح بالتخزين لهذا الموقع ثم قدّم الطلب مرة أخرى.",
+      "لم يُحفظ الطلب. تحقق من اتصالك ثم قدّم الطلب مرة أخرى.",
     errors: {
       employee: "اختر موظفًا.",
       course: "أدخل اسم الدورة.",
@@ -57,6 +63,7 @@ export const ar: Dictionary = {
     cost: "السعر",
     status: "الحالة",
   },
+  translated: "مترجم",
   currencies: { KWD: "د.ك", USD: "دولار" },
   days: {
     one: "يوم واحد",

@@ -1,5 +1,14 @@
-import { currencies, sampleEmployees } from "@/data/requests";
-import type { NewRequest } from "@/lib/request-store";
+import { currencies, sampleEmployees, type Currency } from "@/data/requests";
+
+/** What the form sends. The database adds the rest. */
+export type NewRequest = {
+  employeeNumber: number;
+  course: string;
+  startsOn: string;
+  days: number;
+  cost: number;
+  currency: Currency;
+};
 
 export const maxCourseLength = 120;
 
@@ -25,12 +34,10 @@ function parseNumber(text: string) {
   return /^\d+(\.\d{1,3})?$/.test(plain) ? Number(plain) : NaN;
 }
 
-/** Today's date in the user's own time zone, as YYYY-MM-DD. */
+/** Today's date in Kuwait as YYYY-MM-DD, the same in the browser and on the server. */
 export function getToday() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+  // Kuwait is always 3 hours ahead of UTC.
+  return new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 export function validateRequest(
@@ -62,10 +69,8 @@ export function validateRequest(
   return {
     errors,
     request: {
-      employee: person.name,
-      department: person.department,
-      // The course is typed once, so both languages show the same text.
-      course: { en: course, ar: course },
+      employeeNumber: person.number,
+      course,
       startsOn,
       days,
       cost,

@@ -9,7 +9,14 @@ export type Dictionary = {
   siteDescription: string;
   skipToContent: string;
   language: { label: string; en: string; ar: string };
-  home: { title: string; intro: string; newRequest: string; saved: string };
+  home: {
+    title: string;
+    intro: string;
+    newRequest: string;
+    saved: string;
+    loading: string;
+    loadFailed: { title: string; body: string };
+  };
   form: {
     title: string;
     intro: string;
@@ -23,6 +30,7 @@ export type Dictionary = {
     costHint: string;
     currency: string;
     submit: string;
+    submitting: string;
     cancel: string;
     saveFailed: string;
     errors: {
@@ -49,6 +57,7 @@ export type Dictionary = {
     cost: string;
     status: string;
   };
+  translated: string;
   currencies: Record<Currency, string>;
   days: PluralForms;
   results: PluralForms;
@@ -66,6 +75,11 @@ export const en: Dictionary = {
     intro: "Every training request your employees have sent, newest first.",
     newRequest: "New request",
     saved: "Request submitted.",
+    loading: "Loading requests…",
+    loadFailed: {
+      title: "The requests could not be loaded",
+      body: "Reload the page to try again.",
+    },
   },
   form: {
     title: "New request",
@@ -86,9 +100,10 @@ export const en: Dictionary = {
     costHint: "Enter 0 if the course is free.",
     currency: "Currency",
     submit: "Submit request",
+    submitting: "Submitting…",
     cancel: "Cancel",
     saveFailed:
-      "The request was not saved because this browser is blocking storage. Allow storage for this site and submit again.",
+      "The request was not saved. Check your connection and submit again.",
     errors: {
       employee: "Choose an employee.",
       course: "Enter the course name.",
@@ -113,6 +128,7 @@ export const en: Dictionary = {
     cost: "Price",
     status: "Status",
   },
+  translated: "Translated",
   currencies: { KWD: "KWD", USD: "USD" },
   days: { one: "{count} day", other: "{count} days" },
   results: { one: "{count} request", other: "{count} requests" },
