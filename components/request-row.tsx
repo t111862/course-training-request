@@ -18,6 +18,7 @@ type RequestRowProps = {
 
 export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
   const { fields } = dictionary;
+  const { employee } = request;
 
   return (
     <li
@@ -37,9 +38,12 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
 
       <dl className="col-span-2 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-5 lg:contents">
         <RequestField label={fields.employee} fullRowOnPhone>
-          {request.employee[locale]}
+          <bdi className="wrap-anywhere">{employee.name[locale]}</bdi>
           <span className="block text-sm text-muted">
-            {request.department[locale]}
+            <bdi>{employee.department[locale]}</bdi>
+          </span>
+          <span className="block text-sm text-muted">
+            {fields.employeeId} <bdi>{employee.id}</bdi>
           </span>
         </RequestField>
         <RequestField label={fields.submitted}>

@@ -25,8 +25,9 @@ export function searchRequests(
       request.id,
       request.course,
       request.translatedCourse ?? "",
-      request.employee[locale],
-      request.department[locale],
+      String(request.employee.id),
+      request.employee.name[locale],
+      request.employee.department[locale],
     ].some((field) => normalize(field).includes(term)),
   );
 }

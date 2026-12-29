@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useState,
@@ -10,10 +9,13 @@ import {
 } from "react";
 import { createRequest, type CreateRequestResult } from "@/app/actions";
 import { DayInfoCard } from "@/components/day-info-card";
+import { EmployeeCard } from "@/components/employee-card";
+import { FormAlert } from "@/components/form-alert";
 import { PriceField } from "@/components/price-field";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
-import { sampleEmployees } from "@/data/requests";
+import type { Course } from "@/data/courses";
+import type { Employee } from "@/data/employees";
 import type { Dictionary } from "@/dictionaries/en";
 import { primaryButton, secondaryButton } from "@/lib/button-styles";
 import type { Locale } from "@/lib/i18n";
@@ -33,16 +35,25 @@ type RequestFormProps = {
   locale: Locale;
   labels: Dictionary["form"];
   currencyNames: Dictionary["currencies"];
+  /** Only employees who are saved in the database. */
+  employees: Employee[];
+  /** Fills in the form when it is opened from the Available page. */
+  course?: Course;
+  onClose: () => void;
 };
 
 export function RequestForm({
   locale,
   labels,
   currencyNames,
+  employees,
+  course,
+  onClose,
 }: RequestFormProps) {
   const router = useRouter();
   const [errors, setErrors] = useState<RequestErrors>({});
-  const [startsOn, setStartsOn] = useState("");
+  const [employeeId, setEmployeeId] = useState("");
+  const [startsOn, setStartsOn] = useState(course?.startsOn ?? "");
   const [saveFailed, setSaveFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
@@ -52,6 +63,8 @@ export function RequestForm({
     getToday,
     () => undefined,
   );
+
+  const employee = employees.find((item) => String(item.id) === employeeId);
 
   const errorFor = (name: RequestFieldName) =>
     errors[name] ? labels.errors[name] : undefined;
@@ -90,8 +103,7 @@ export function RequestForm({
         showErrors(form, result.errors);
       } else {
         setSavedRequest(result.request);
-        form.reset();
-        setStartsOn("");
+        onClose();
         router.push(`/${locale}`);
       }
     });
@@ -101,19 +113,28 @@ export function RequestForm({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="mt-8 grid max-w-2xl gap-5 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 sm:p-6"
+      className="grid gap-5 sm:grid-cols-2"
     >
       <div className="sm:col-span-2">
         <SelectField
           name="employee"
           label={labels.employee}
           placeholder={labels.employeePlaceholder}
-          options={sampleEmployees.map((item) => ({
-            value: String(item.number),
-            label: `${item.name[locale]} – ${item.department[locale]}`,
+          options={employees.map((item) => ({
+            value: String(item.id),
+            label: `${item.id} – ${item.name[locale]}`,
           }))}
+          hint={labels.employeeHint}
           error={errorFor("employee")}
+          onChange={(event) => setEmployeeId(event.target.value)}
         />
+        {employee && (
+          <EmployeeCard
+            employee={employee}
+            locale={locale}
+            labels={labels.employeeCard}
+          />
+        )}
       </div>
       <div className="sm:col-span-2">
         <TextField
@@ -122,6 +143,7 @@ export function RequestForm({
           maxLength={maxCourseLength}
           autoComplete="off"
           dir="auto"
+          defaultValue={course?.title[locale]}
           error={errorFor("course")}
         />
       </div>
@@ -129,6 +151,7 @@ export function RequestForm({
         <TextField
           name="startsOn"
           type="date"
+          defaultValue={course?.startsOn}
           min={earliestStart}
           label={labels.startsOn}
           error={errorFor("startsOn")}
@@ -148,6 +171,7 @@ export function RequestForm({
       </div>
       <TextField
         name="days"
+        defaultValue={course?.days}
         inputMode="numeric"
         autoComplete="off"
         label={labels.days}
@@ -159,13 +183,11 @@ export function RequestForm({
         currencyNames={currencyNames}
         hint={labels.costHint}
         error={errorFor("cost")}
+        defaultCost={course?.cost}
+        defaultCurrency={course?.currency}
       />
 
-      {saveFailed && (
-        <p role="alert" className="text-rejected sm:col-span-2">
-          {labels.saveFailed}
-        </p>
-      )}
+      {saveFailed && <FormAlert message={labels.saveFailed} />}
 
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
         <button
@@ -175,9 +197,9 @@ export function RequestForm({
         >
           {isSaving ? labels.submitting : labels.submit}
         </button>
-        <Link href={`/${locale}`} className={secondaryButton}>
+        <button type="button" onClick={onClose} className={secondaryButton}>
           {labels.cancel}
-        </Link>
+        </button>
       </div>
     </form>
   );

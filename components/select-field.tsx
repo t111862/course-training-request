@@ -1,31 +1,34 @@
+import type { ComponentProps } from "react";
 import { controlStyles, FormField } from "@/components/form-field";
 
-type SelectFieldProps = {
+type SelectFieldProps = ComponentProps<"select"> & {
   name: string;
   label: string;
   placeholder: string;
   options: { value: string; label: string }[];
+  hint?: string;
   error?: string;
 };
 
 export function SelectField({
-  name,
   label,
   placeholder,
   options,
+  hint,
   error,
+  ...select
 }: SelectFieldProps) {
-  const id = `field-${name}`;
+  const id = `field-${select.name}`;
 
   return (
-    <FormField id={id} label={label} error={error}>
+    <FormField id={id} label={label} hint={hint} error={error}>
       <select
-        id={id}
-        name={name}
         defaultValue=""
+        {...select}
+        id={id}
         aria-required="true"
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-note` : undefined}
+        aria-describedby={error || hint ? `${id}-note` : undefined}
         className={controlStyles}
       >
         <option value="" disabled>

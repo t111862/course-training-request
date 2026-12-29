@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteNav } from "@/components/site-nav";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 
@@ -15,6 +16,11 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
         >
           {dictionary.siteName}
         </Link>
+        <SiteNav
+          locale={locale}
+          labels={dictionary.nav}
+          addLabels={dictionary.add}
+        />
         <LanguageSwitcher locale={locale} labels={dictionary.language} />
       </div>
     </header>

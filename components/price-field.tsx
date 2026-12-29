@@ -1,5 +1,5 @@
 import { controlStyles, FormField } from "@/components/form-field";
-import { currencies } from "@/data/requests";
+import { currencies, type Currency } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
 
 type PriceFieldProps = {
@@ -8,6 +8,8 @@ type PriceFieldProps = {
   currencyNames: Dictionary["currencies"];
   hint: string;
   error?: string;
+  defaultCost?: number;
+  defaultCurrency?: Currency;
 };
 
 /** The course price with its currency next to it. */
@@ -17,6 +19,8 @@ export function PriceField({
   currencyNames,
   hint,
   error,
+  defaultCost,
+  defaultCurrency = currencies[0],
 }: PriceFieldProps) {
   const id = "field-cost";
 
@@ -26,6 +30,7 @@ export function PriceField({
         <input
           id={id}
           name="cost"
+          defaultValue={defaultCost}
           inputMode="decimal"
           autoComplete="off"
           aria-required="true"
@@ -36,7 +41,7 @@ export function PriceField({
         <select
           name="currency"
           aria-label={currencyLabel}
-          defaultValue={currencies[0]}
+          defaultValue={defaultCurrency}
           className={controlStyles}
         >
           {currencies.map((currency) => (
