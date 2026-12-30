@@ -17,6 +17,9 @@
   --color-approved-soft: #dcf2e5;
   --color-rejected: #9b2530;
   --color-rejected-soft: #fbe4e5;
+
+  --color-leave: #b04a52;
+  --color-leave-strong: #973d45;
 }
 
 @theme inline {

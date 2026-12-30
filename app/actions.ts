@@ -1,9 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
+import type { AttachmentType } from "@/data/attachments";
 import type { Department, Employee } from "@/data/employees";
 import type { Profile } from "@/data/profile";
 import type { TrainingRequest } from "@/data/requests";
+import {
+  listAttachmentTypes,
+  removeFiles,
+  saveAttachmentTypes,
+  uploadFiles,
+} from "@/lib/attachments-db";
 import {
   insertCourseChange,
   setChangeStatus,
@@ -18,6 +25,14 @@ import { insertEmployee } from "@/lib/employees-db";
 import { getProfile } from "@/lib/profiles-db";
 import { insertRequest, setRequestStatus } from "@/lib/requests-db";
 import type { ActionResult, SaveResult } from "@/lib/save-result";
+import {
+  hasContentOf,
+  readExtension,
+  validateAttachmentTypes,
+  validateFiles,
+  type AttachmentSettingErrors,
+  type FileError,
+} from "@/lib/validate-attachments";
 import { validateCourse, type CourseErrors } from "@/lib/validate-course";
 import {
   validateDepartment,
@@ -32,7 +47,7 @@ import {
 
 export type CreateRequestResult =
   | { status: "saved"; request: TrainingRequest }
-  | { status: "invalid"; errors: RequestErrors }
+  | { status: "invalid"; errors: RequestErrors; fileError?: FileError }
   | { status: "failed" };
 
 export type CreateEmployeeResult =
@@ -53,12 +68,65 @@ export async function createRequest(
   const { errors, request } = validateRequest(form, getToday());
   if (!request) return { status: "invalid", errors };
 
+  const files = form
+    .getAll("files")
+    .filter((item): item is File => item instanceof File);
   try {
-    const profile = await getProfile();
+    const [profile, fileError] = await Promise.all([
+      getProfile(),
+      checkFiles(files),
+    ]);
+    if (fileError) return { status: "invalid", errors, fileError };
     if (!profile) return { status: "failed" };
-    const saved = await insertRequest(request, profile);
+
+    const uploaded = await uploadFiles(files, profile.employeeId);
+    try {
+      const saved = await insertRequest(request, uploaded, profile);
+      refresh();
+      return { status: "saved", request: saved };
+    } catch (error) {
+      await removeFiles(uploaded);
+      throw error;
+    }
+  } catch (error) {
+    console.error(error);
+    return { status: "failed" };
+  }
+}
+
+/** Uses the settings of this moment. The manager may have just changed them. */
+async function checkFiles(files: File[]): Promise<FileError | undefined> {
+  if (files.length === 0) return;
+  const error = validateFiles(files, await listAttachmentTypes());
+  if (error) return error;
+  for (const file of files) {
+    const extension = readExtension(file.name);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!extension || !hasContentOf(extension, bytes)) return "content";
+  }
+}
+
+/** The file types offered in the request popup. Null when they cannot be loaded. */
+export async function loadAttachmentTypes(): Promise<AttachmentType[] | null> {
+  try {
+    return (await listAttachmentTypes()).filter((type) => type.isEnabled);
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/** Managers only. The database checks the role. */
+export async function submitAttachmentTypes(
+  form: FormData,
+): Promise<SaveResult<AttachmentSettingErrors>> {
+  const { errors, types } = validateAttachmentTypes(form);
+  if (Object.keys(errors).length > 0) return { status: "invalid", errors };
+
+  try {
+    await saveAttachmentTypes(types);
     refresh();
-    return { status: "saved", request: saved };
+    return { status: "saved" };
   } catch (error) {
     console.error(error);
     return { status: "failed" };

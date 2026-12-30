@@ -12,14 +12,22 @@ export default async function AppLayout({
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dictionary = getDictionary(lang);
-  const { add, courseForm, departmentForm, employeeForm, form, currencies } =
-    dictionary;
+  const {
+    add,
+    attachments,
+    courseForm,
+    departmentForm,
+    employeeForm,
+    form,
+    currencies,
+  } = dictionary;
 
   return (
     <AddPopupsProvider
       locale={lang}
       labels={{
         add,
+        attachments,
         courseForm,
         departmentForm,
         employeeForm,

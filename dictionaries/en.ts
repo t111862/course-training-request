@@ -1,5 +1,6 @@
 import type { Role } from "@/data/profile";
 import type { Currency } from "@/data/requests";
+import type { FileError } from "@/lib/validate-attachments";
 
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
   other: string;
@@ -16,6 +17,7 @@ export type Dictionary = {
     available: string;
     approvals: string;
     departments: string;
+    settings: string;
   };
   userBar: {
     label: string;
@@ -106,6 +108,32 @@ export type Dictionary = {
       cost: string;
     };
   };
+  attachments: {
+    label: string;
+    download: string;
+    title: string;
+    /** {count} files, and the {limits} of each type. */
+    hint: string;
+    limit: string;
+    kilobytes: string;
+    choose: string;
+    remove: string;
+    errors: Record<FileError, string>;
+  };
+  settings: {
+    title: string;
+    intro: string;
+    loading: string;
+    loadFailed: { title: string; body: string };
+    filesTitle: string;
+    filesHint: string;
+    maxSize: string;
+    sizeError: string;
+    submit: string;
+    submitting: string;
+    saved: string;
+    failed: string;
+  };
   account: {
     name: string;
     nameHint: string;
@@ -154,6 +182,18 @@ export type Dictionary = {
     intro: string;
     loading: string;
     loadFailed: { title: string; body: string };
+    photo: {
+      title: string;
+      hint: string;
+      upload: string;
+      change: string;
+      saving: string;
+      remove: string;
+      saved: string;
+      removed: string;
+      unreadable: string;
+      failed: string;
+    };
     edit: {
       fixedDepartment: string;
       submit: string;
@@ -251,6 +291,7 @@ export const en: Dictionary = {
     available: "Available",
     approvals: "Approvals",
     departments: "Departments",
+    settings: "Settings",
   },
   userBar: {
     label: "Your account",
@@ -382,6 +423,43 @@ export const en: Dictionary = {
       cost: "Enter an amount from 0 to 99,999.",
     },
   },
+  attachments: {
+    label: "Files:",
+    download: "Download",
+    title: "Files (optional)",
+    hint: "Up to {count} files: {limits}.",
+    limit: "{type} up to {size}",
+    kilobytes: "{size} KB",
+    choose: "Add files",
+    remove: "Remove",
+    errors: {
+      count: "You can attach at most 3 files.",
+      type: "This file type is not allowed. Choose one of the types above.",
+      size: "The file is too large. Choose one within the size above.",
+      empty: "The file is empty. Choose another one.",
+      name: "The file name is too long. Shorten it to 150 characters.",
+      content: "A file's content does not match its type. Choose another one.",
+    },
+  },
+  settings: {
+    title: "Settings",
+    intro: "These rules apply to everyone.",
+    loading: "Loading settings…",
+    loadFailed: {
+      title: "The settings could not be loaded",
+      body: "Reload the page to try again.",
+    },
+    filesTitle: "Files on requests",
+    filesHint:
+      "Tick the file types that can be attached, and set the largest size of each. A request can have up to 3 files. Files already sent stay.",
+    maxSize: "Largest size (KB)",
+    sizeError: "Enter a whole number from 1 to 1,024.",
+    submit: "Save settings",
+    submitting: "Saving…",
+    saved: "The settings are saved.",
+    failed:
+      "The settings were not saved. Check your connection and save again.",
+  },
   account: {
     name: "Name",
     nameHint: "Use a made-up name.",
@@ -438,6 +516,18 @@ export const en: Dictionary = {
       title: "Your profile could not be loaded",
       body: "Reload the page, or log out and sign in again.",
     },
+    photo: {
+      title: "Profile photo",
+      hint: "Only you, your supervisor and the managers can see it. The middle of the picture is used.",
+      upload: "Upload photo",
+      change: "Change photo",
+      saving: "Saving…",
+      remove: "Remove photo",
+      saved: "Your photo is saved.",
+      removed: "Your photo is removed.",
+      unreadable: "This picture could not be read. Choose a JPG or PNG picture.",
+      failed: "The photo was not saved. Check your connection and try again.",
+    },
     edit: {
       fixedDepartment:
         "You supervise this department, so you cannot change it here.",
@@ -451,7 +541,7 @@ export const en: Dictionary = {
       open: "Delete account",
       title: "Delete your account?",
       intro:
-        "This cannot be undone. Courses you requested stay in the list with your name and department.",
+        "This cannot be undone. Courses you requested stay in the list with your name, department and files.",
       submit: "Delete account",
       submitting: "Deleting…",
       cancel: "Keep account",

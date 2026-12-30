@@ -14,6 +14,8 @@ export type Profile = {
   department: Department;
   extension: string;
   role: Role;
+  /** Where the photo is saved. Null when there is none. */
+  photo: string | null;
   /** When the account was created. */
   createdAt: string;
 };

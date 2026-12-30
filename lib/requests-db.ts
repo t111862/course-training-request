@@ -10,6 +10,7 @@ import {
   toEmployee,
   type EmployeeRecord,
 } from "@/lib/employees-db";
+import type { UploadedFile } from "@/lib/attachments-db";
 import type { ActionResult } from "@/lib/save-result";
 import { getSupabase } from "@/lib/supabase";
 import type { NewRequest } from "@/lib/validate-request";
@@ -24,10 +25,11 @@ type RequestRecord = {
   currency: Currency;
   status: RequestStatus;
   submitted_on: string;
+  request_attachments: { id: number; name: string; size_bytes: number }[];
 };
 
-/** Each request comes with its employee from the `employees` table. */
-const requestColumns = `*, employees (${employeeColumns})`;
+/** Each request comes with its employee and its files. */
+const requestColumns = `*, employees (${employeeColumns}), request_attachments (id, name, size_bytes)`;
 
 function toRequest(record: RequestRecord, user: Profile): TrainingRequest {
   return {
@@ -40,6 +42,9 @@ function toRequest(record: RequestRecord, user: Profile): TrainingRequest {
     cost: record.cost,
     currency: record.currency,
     status: record.status,
+    attachments: record.request_attachments
+      .map(({ id, name, size_bytes }) => ({ id, name, bytes: size_bytes }))
+      .sort((a, b) => a.id - b.id),
     // The list only holds what the user may see. The database checks this again.
     canDecide:
       record.status === "pending" &&
@@ -65,27 +70,34 @@ export async function listRequests(user: Profile): Promise<TrainingRequest[]> {
 }
 
 /**
- * The database fills in the number, the pending status and the submitted date.
- * It refuses a request for anyone but the signed-in user.
+ * The database fills in the employee, the pending status and the submitted date.
+ * The request and its files are saved together, or not at all.
  */
 export async function insertRequest(
   request: NewRequest,
+  files: UploadedFile[],
   user: Profile,
 ): Promise<TrainingRequest> {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from("training_requests")
-    .insert({
-      employee_number: user.employeeId,
+  const saved = await supabase
+    .rpc("create_request", {
       course: request.course,
       starts_on: request.startsOn,
       days: request.days,
       cost: request.cost,
       currency: request.currency,
-    })
+      files,
+    });
+  if (saved.error) {
+    throw new Error(`Could not save the request: ${saved.error.message}`);
+  }
+
+  const { data, error } = await supabase
+    .from("training_requests")
     .select(requestColumns)
+    .eq("id", saved.data)
     .single<RequestRecord>();
-  if (error) throw new Error(`Could not save the request: ${error.message}`);
+  if (error) throw new Error(`Could not load the new request: ${error.message}`);
   return toRequest(data, user);
 }
 

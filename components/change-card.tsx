@@ -1,4 +1,5 @@
 import { decideCourseChange } from "@/app/actions";
+import { Avatar } from "@/components/avatar";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import type { CourseChange, CourseDetails } from "@/data/courses";
@@ -48,9 +49,16 @@ export function ChangeCard({
           <h2 className="text-lg font-semibold wrap-anywhere">
             {change.title[locale]}
           </h2>
-          <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-            <span>
-              {approvals.sentBy} <bdi>{change.sender.name[locale]}</bdi>
+          <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+            <span className="flex items-center gap-2">
+              <Avatar
+                name={change.sender.name[locale]}
+                photo={change.sender.photo}
+                locale={locale}
+              />
+              <span>
+                {approvals.sentBy} <bdi>{change.sender.name[locale]}</bdi>
+              </span>
             </span>
             <bdi>{change.department[locale]}</bdi>
             <time dateTime={change.submittedOn}>

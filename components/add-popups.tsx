@@ -7,13 +7,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { loadDepartments, loadProfile } from "@/app/actions";
+import {
+  loadAttachmentTypes,
+  loadDepartments,
+  loadProfile,
+} from "@/app/actions";
 import { CourseForm, type CourseEditorRole } from "@/components/course-form";
 import { DepartmentForm } from "@/components/department-form";
 import { EmployeeForm } from "@/components/employee-form";
 import { FormAlert } from "@/components/form-alert";
 import { Modal } from "@/components/modal";
 import { RequestForm } from "@/components/request-form";
+import type { AttachmentType } from "@/data/attachments";
 import type { Course } from "@/data/courses";
 import type { Department, SavedDepartment } from "@/data/employees";
 import type { Profile } from "@/data/profile";
@@ -42,7 +47,12 @@ type Popup =
   | { kind: "department"; department?: SavedDepartment }
   | { kind: "course"; role: CourseEditorRole; course?: Course }
   | { kind: "employee"; departments: Department[] }
-  | { kind: "request"; profile: Profile; course?: Course };
+  | {
+      kind: "request";
+      profile: Profile;
+      attachmentTypes: AttachmentType[];
+      course?: Course;
+    };
 
 /** The title shows at once, while the form waits for its list. */
 type PopupState = {
@@ -55,6 +65,7 @@ type AddPopupsProviderProps = {
   labels: Pick<
     Dictionary,
     | "add"
+    | "attachments"
     | "courseForm"
     | "departmentForm"
     | "employeeForm"
@@ -107,8 +118,19 @@ export function AddPopupsProvider({
       }),
     openRequest: (course) =>
       open(labels.form, async () => {
-        const profile = await loadProfile();
-        return profile && { kind: "request", profile, course };
+        const [profile, attachmentTypes] = await Promise.all([
+          loadProfile(),
+          loadAttachmentTypes(),
+        ]);
+        return (
+          profile &&
+          attachmentTypes && {
+            kind: "request",
+            profile,
+            attachmentTypes,
+            course,
+          }
+        );
       }),
   };
 
@@ -152,6 +174,8 @@ export function AddPopupsProvider({
             locale={locale}
             labels={labels.form}
             currencyNames={labels.currencies}
+            attachmentLabels={labels.attachments}
+            attachmentTypes={content.attachmentTypes}
             profile={content.profile}
             course={content.course}
             onClose={() => dialog.current?.close()}

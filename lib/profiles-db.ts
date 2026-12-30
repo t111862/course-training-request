@@ -15,6 +15,7 @@ type ProfileRecord = {
   name: string;
   extension: string;
   role: Role;
+  photo_path: string | null;
   created_at: string;
   departments: DepartmentRecord;
 };
@@ -35,7 +36,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select(`employee_id, name, extension, role, created_at, departments (${departmentColumns})`)
+    .select(`employee_id, name, extension, role, photo_path, created_at, departments (${departmentColumns})`)
     .eq("id", claims.sub)
     .maybeSingle<ProfileRecord>();
   if (error) throw new Error(`Could not load the profile: ${error.message}`);
@@ -48,6 +49,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     department: toDepartment(data.departments),
     extension: data.extension,
     role: data.role,
+    photo: data.photo_path,
     createdAt: data.created_at,
   };
 });
@@ -89,4 +91,17 @@ export async function updateProfile(
     .single();
   if (error) throw new Error(`Could not save the profile: ${error.message}`);
   return "saved";
+}
+
+/** Null removes the photo from the profile, but not the file. */
+export async function setPhotoPath(path: string | null): Promise<void> {
+  const { supabase, claims } = await getUser();
+  if (!claims) throw new Error("Could not save the photo: signed out");
+  const { error } = await supabase
+    .from("profiles")
+    .update({ photo_path: path })
+    .eq("id", claims.sub)
+    .select("id")
+    .single();
+  if (error) throw new Error(`Could not save the photo: ${error.message}`);
 }

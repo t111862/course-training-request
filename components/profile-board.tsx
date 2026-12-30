@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { DeleteAccount } from "@/components/delete-account";
 import { EditProfile } from "@/components/edit-profile";
 import { ListMessage } from "@/components/list-message";
+import { PhotoEditor } from "@/components/photo-editor";
 import { ProfileCard } from "@/components/profile-card";
 import type { Department } from "@/data/employees";
 import type { Profile } from "@/data/profile";
@@ -29,6 +30,7 @@ export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
 
   return (
     <div className="mt-8 grid max-w-2xl gap-6">
+      <PhotoEditor profile={profile} locale={locale} labels={labels.photo} />
       <ProfileCard profile={profile} labels={account} roles={roles} />
       <EditProfile
         profile={profile}

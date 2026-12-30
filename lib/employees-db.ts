@@ -9,11 +9,12 @@ import { getSupabase } from "@/lib/supabase";
 import type { NewEmployee } from "@/lib/validate-employee";
 
 /** Each employee comes with both names of the department. */
-export const employeeColumns = `emp_id, emp_name, departments (${departmentColumns})` as const;
+export const employeeColumns = `emp_id, emp_name, photo_path, departments (${departmentColumns})` as const;
 
 export type EmployeeRecord = {
   emp_id: number;
   emp_name: string;
+  photo_path: string | null;
   departments: DepartmentRecord;
 };
 
@@ -22,6 +23,7 @@ export function toEmployee(record: EmployeeRecord): Employee {
     id: record.emp_id,
     name: translateName(record.emp_name),
     department: toDepartment(record.departments),
+    photo: record.photo_path,
   };
 }
 

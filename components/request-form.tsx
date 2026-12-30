@@ -8,17 +8,20 @@ import {
   type FormEvent,
 } from "react";
 import { createRequest, type CreateRequestResult } from "@/app/actions";
+import { AttachmentField } from "@/components/attachment-field";
 import { DayInfoCard } from "@/components/day-info-card";
 import { EmployeeCard } from "@/components/employee-card";
 import { FormAlert } from "@/components/form-alert";
 import { PriceField } from "@/components/price-field";
 import { TextField } from "@/components/text-field";
+import type { AttachmentType } from "@/data/attachments";
 import type { Course } from "@/data/courses";
 import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import { primaryButton, secondaryButton } from "@/lib/button-styles";
 import type { Locale } from "@/lib/i18n";
 import { setSavedRequest } from "@/lib/saved-request";
+import type { FileError } from "@/lib/validate-attachments";
 import {
   getToday,
   maxCourseLength,
@@ -34,6 +37,9 @@ type RequestFormProps = {
   locale: Locale;
   labels: Dictionary["form"];
   currencyNames: Dictionary["currencies"];
+  attachmentLabels: Dictionary["attachments"];
+  /** The file types that are turned on. Without any, no files can be added. */
+  attachmentTypes: AttachmentType[];
   /** The signed-in user, who the request is for. */
   profile: Profile;
   /** Fills in the form when it is opened from the Available page. */
@@ -45,6 +51,8 @@ export function RequestForm({
   locale,
   labels,
   currencyNames,
+  attachmentLabels,
+  attachmentTypes,
   profile,
   course,
   onClose,
@@ -52,6 +60,8 @@ export function RequestForm({
   const router = useRouter();
   const [errors, setErrors] = useState<RequestErrors>({});
   const [startsOn, setStartsOn] = useState(course?.startsOn ?? "");
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState<FileError>();
   const [saveFailed, setSaveFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
@@ -78,6 +88,7 @@ export function RequestForm({
     if (isSaving) return;
     const form = event.currentTarget;
     const data = new FormData(form);
+    for (const file of files) data.append("files", file);
     const { errors: found, request } = validateRequest(data, getToday());
 
     showErrors(form, found);
@@ -97,6 +108,7 @@ export function RequestForm({
         setSaveFailed(true);
       } else if (result.status === "invalid") {
         showErrors(form, result.errors);
+        setFileError(result.fileError);
       } else {
         setSavedRequest(result.request);
         onClose();
@@ -117,6 +129,7 @@ export function RequestForm({
             id: profile.employeeId,
             name: profile.displayName,
             department: profile.department,
+            photo: profile.photo,
           }}
           locale={locale}
           labels={labels.employeeCard}
@@ -172,6 +185,22 @@ export function RequestForm({
         defaultCost={course?.cost}
         defaultCurrency={course?.currency}
       />
+
+      {attachmentTypes.length > 0 && (
+        <div className="sm:col-span-2">
+          <AttachmentField
+            files={files}
+            types={attachmentTypes}
+            error={fileError}
+            locale={locale}
+            labels={attachmentLabels}
+            onChange={(changed, error) => {
+              setFiles(changed);
+              setFileError(error);
+            }}
+          />
+        </div>
+      )}
 
       {saveFailed && <FormAlert message={labels.saveFailed} />}
 

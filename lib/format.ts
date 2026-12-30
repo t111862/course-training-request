@@ -65,3 +65,16 @@ export function formatCount(count: number, forms: PluralForms, locale: Locale) {
     formatNumber(count, locale),
   );
 }
+
+/** 1 KB is 1,024 bytes. */
+export function formatKilobytes(bytes: number, unit: string, locale: Locale) {
+  const size = new Intl.NumberFormat(intlLocales[locale], {
+    maximumFractionDigits: 1,
+  }).format(Math.max(bytes / 1024, 0.1));
+  return unit.replace("{size}", size);
+}
+
+/** Joins texts with commas and "and". */
+export function formatList(items: string[], locale: Locale) {
+  return new Intl.ListFormat(intlLocales[locale]).format(items);
+}

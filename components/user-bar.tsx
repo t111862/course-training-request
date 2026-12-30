@@ -1,9 +1,10 @@
 import { io } from "next/cache";
 import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { LogOutButton } from "@/components/log-out-button";
 import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
-import { userBarButton } from "@/lib/button-styles";
+import { logOutButton, userBarButton } from "@/lib/button-styles";
 import { formatMoment } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { getLastSignIn, getProfile } from "@/lib/profiles-db";
@@ -42,9 +43,18 @@ export async function UserBar({ locale, labels }: UserBarProps) {
 
   return (
     <section aria-label={labels.label} className={userBarLayout}>
-      <p className="min-w-0 flex-1 truncate font-semibold xl:flex-none xl:max-w-xs">
-        <bdi>{profile?.displayName[locale]}</bdi>
-      </p>
+      <div className="flex min-w-0 flex-1 items-center gap-2 xl:max-w-xs xl:flex-none">
+        {profile && (
+          <Avatar
+            name={profile.displayName[locale]}
+            photo={profile.photo}
+            locale={locale}
+          />
+        )}
+        <p className="min-w-0 truncate font-semibold">
+          <bdi>{profile?.displayName[locale]}</bdi>
+        </p>
+      </div>
       <dl className="flex flex-wrap gap-x-4 text-xs max-sm:leading-tight max-xl:order-last max-xl:w-full sm:gap-x-6 sm:text-sm">
         {details.map(({ label, value }) => (
           <div key={label} className="flex min-w-0 gap-1">
@@ -62,7 +72,7 @@ export async function UserBar({ locale, labels }: UserBarProps) {
         <LogOutButton
           locale={locale}
           labels={labels}
-          className={userBarButton}
+          className={logOutButton}
         />
       </div>
     </section>

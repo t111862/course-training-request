@@ -11,6 +11,9 @@ export const currencies = ["KWD", "USD"] as const;
 
 export type Currency = (typeof currencies)[number];
 
+/** A file sent with a request. */
+export type Attachment = { id: number; name: string; bytes: number };
+
 export type TrainingRequest = {
   id: string;
   employee: Employee;
@@ -24,6 +27,7 @@ export type TrainingRequest = {
   cost: number;
   currency: Currency;
   status: RequestStatus;
+  attachments: Attachment[];
   /** True when the signed-in user may approve or reject it. */
   canDecide: boolean;
 };

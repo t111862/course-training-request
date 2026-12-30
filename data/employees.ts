@@ -13,6 +13,8 @@ export type Employee = {
   id: number;
   name: Translated;
   department: Department;
+  /** Where the photo is saved. Null when there is none. */
+  photo: string | null;
 };
 
 const labels = [

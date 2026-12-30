@@ -26,7 +26,10 @@ export function SiteNav({ locale, labels, addLabels, role }: SiteNavProps) {
       ? [{ href: `/${locale}/approvals`, label: labels.approvals }]
       : []),
     ...(role === "manager"
-      ? [{ href: `/${locale}/departments`, label: labels.departments }]
+      ? [
+          { href: `/${locale}/departments`, label: labels.departments },
+          { href: `/${locale}/settings`, label: labels.settings },
+        ]
       : []),
   ];
 

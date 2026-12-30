@@ -1,9 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { updateProfile } from "@/lib/profiles-db";
-import type { SaveResult } from "@/lib/save-result";
+import { maxPhotoBytes } from "@/lib/photo";
+import { deletePhotoFile, removePhoto, replacePhoto } from "@/lib/photos-db";
+import { getProfile, updateProfile } from "@/lib/profiles-db";
+import type { ActionResult, SaveResult } from "@/lib/save-result";
 import { getSupabase } from "@/lib/supabase";
+import { hasContentOf } from "@/lib/validate-attachments";
 import {
   hasErrors,
   readPassword,
@@ -84,6 +87,37 @@ export async function saveProfile(
   }
 }
 
+/** The browser already made the photo a small JPEG. This refuses anything else. */
+export async function savePhoto(form: FormData): Promise<ActionResult> {
+  const photo = form.get("photo");
+  if (!(photo instanceof File) || photo.size > maxPhotoBytes) return "failed";
+  try {
+    if (!hasContentOf("jpg", new Uint8Array(await photo.arrayBuffer())))
+      return "failed";
+    const profile = await getProfile();
+    if (!profile) return "failed";
+    await replacePhoto(photo, profile.employeeId, profile.photo);
+    refresh();
+    return "done";
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
+}
+
+export async function deletePhoto(): Promise<ActionResult> {
+  try {
+    const profile = await getProfile();
+    if (!profile) return "failed";
+    if (profile.photo) await removePhoto(profile.photo);
+    refresh();
+    return "done";
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
+}
+
 /** Signs out on this device only. */
 export async function signOut(): Promise<void> {
   const supabase = await getSupabase();
@@ -108,6 +142,10 @@ export async function deleteAccount(
     if (login.error?.code === "invalid_credentials")
       return { status: "invalid", errors: { password: true } };
     if (login.error) throw login.error;
+
+    // The photo goes first: without the account nobody may remove it.
+    const profile = await getProfile();
+    if (profile?.photo) await deletePhotoFile(profile.photo);
 
     const { error } = await supabase.rpc("delete_own_account");
     if (error) throw error;

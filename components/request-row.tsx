@@ -1,4 +1,6 @@
 import { decideRequest } from "@/app/actions";
+import { AttachmentList } from "@/components/attachment-list";
+import { Avatar } from "@/components/avatar";
 import { DateTile } from "@/components/date-tile";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { RequestField } from "@/components/request-field";
@@ -40,7 +42,14 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
 
       <dl className="col-span-2 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-5 lg:contents">
         <RequestField label={fields.employee} fullRowOnPhone>
-          <bdi className="wrap-anywhere">{employee.name[locale]}</bdi>
+          <span className="flex items-center gap-2">
+            <Avatar
+              name={employee.name[locale]}
+              photo={employee.photo}
+              locale={locale}
+            />
+            <bdi className="min-w-0 wrap-anywhere">{employee.name[locale]}</bdi>
+          </span>
           <span className="block text-sm text-muted">
             <bdi>{employee.department[locale]}</bdi>
           </span>
@@ -65,6 +74,16 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
           <StatusBadge status={request.status} labels={dictionary.status} />
         </RequestField>
       </dl>
+
+      {request.attachments.length > 0 && (
+        <div className="col-span-full lg:col-start-2">
+          <AttachmentList
+            attachments={request.attachments}
+            locale={locale}
+            labels={dictionary.attachments}
+          />
+        </div>
+      )}
 
       {request.canDecide && (
         <div className="col-span-full lg:col-start-2">
