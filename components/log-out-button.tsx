@@ -9,10 +9,15 @@ import { openPage } from "@/lib/open-page";
 
 type LogOutButtonProps = {
   locale: Locale;
-  labels: Pick<Dictionary["profile"], "logOut" | "loggingOut">;
+  labels: Pick<Dictionary["userBar"], "logOut" | "loggingOut">;
+  className?: string;
 };
 
-export function LogOutButton({ locale, labels }: LogOutButtonProps) {
+export function LogOutButton({
+  locale,
+  labels,
+  className = secondaryButton,
+}: LogOutButtonProps) {
   const [isLeaving, startLeaving] = useTransition();
 
   function logOut() {
@@ -28,7 +33,7 @@ export function LogOutButton({ locale, labels }: LogOutButtonProps) {
       type="button"
       onClick={logOut}
       aria-disabled={isLeaving}
-      className={secondaryButton}
+      className={className}
     >
       {isLeaving ? labels.loggingOut : labels.logOut}
     </button>

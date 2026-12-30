@@ -2,7 +2,6 @@ import { io } from "next/cache";
 import { DeleteAccount } from "@/components/delete-account";
 import { EditProfile } from "@/components/edit-profile";
 import { ListMessage } from "@/components/list-message";
-import { LogOutButton } from "@/components/log-out-button";
 import { ProfileCard } from "@/components/profile-card";
 import type { Department } from "@/data/employees";
 import type { Profile } from "@/data/profile";
@@ -26,34 +25,19 @@ export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
     console.error(error);
   }
 
-  const logOut = <LogOutButton locale={locale} labels={labels} />;
-  if (!profile) {
-    return (
-      <>
-        <ListMessage role="alert" {...labels.loadFailed} />
-        <div className="mt-6">{logOut}</div>
-      </>
-    );
-  }
+  if (!profile) return <ListMessage role="alert" {...labels.loadFailed} />;
 
   return (
-    <div className="mt-8 max-w-2xl">
-      <ProfileCard
+    <div className="mt-8 grid max-w-2xl gap-6">
+      <ProfileCard profile={profile} labels={account} roles={roles} />
+      <EditProfile
         profile={profile}
+        departments={departments}
         locale={locale}
-        labels={account}
-        roles={roles}
+        labels={labels.edit}
+        account={account}
       />
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <EditProfile
-          profile={profile}
-          departments={departments}
-          locale={locale}
-          labels={labels.edit}
-          account={account}
-          closeLabel={add.close}
-        />
-        {logOut}
+      <div className="grid sm:justify-end">
         <DeleteAccount
           locale={locale}
           labels={labels.remove}

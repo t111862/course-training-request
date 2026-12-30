@@ -28,20 +28,19 @@ export function SiteNav({ locale, labels, addLabels, role }: SiteNavProps) {
     ...(role === "manager"
       ? [{ href: `/${locale}/departments`, label: labels.departments }]
       : []),
-    { href: `/${locale}/profile`, label: labels.profile },
   ];
 
   return (
     <nav
       aria-label={labels.label}
-      className="flex gap-1 max-lg:order-last max-sm:grid max-sm:grid-cols-3 max-lg:w-full lg:me-auto"
+      className="flex gap-1 max-lg:order-last max-sm:flex-wrap max-sm:gap-x-0 max-lg:w-full lg:me-auto"
     >
       {pages.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 font-medium text-muted max-sm:px-1.5 max-sm:text-sm hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand max-lg:flex-1"
+          className="inline-flex min-h-11 max-sm:min-h-9 items-center justify-center rounded-lg px-3 font-medium text-muted max-sm:px-1 max-sm:text-sm hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand max-lg:flex-1"
         >
           {label}
         </Link>

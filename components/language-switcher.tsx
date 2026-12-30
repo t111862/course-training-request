@@ -27,7 +27,7 @@ export function LanguageSwitcher({ locale, labels }: LanguageSwitcherProps) {
           lang={option}
           aria-current={option === locale ? "true" : undefined}
           onClick={() => saveLocale(option)}
-          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:text-ink aria-[current]:bg-brand-soft aria-[current]:font-medium aria-[current]:text-brand"
+          className="inline-flex min-h-11 max-sm:min-h-9 items-center rounded-lg px-3 text-sm text-muted hover:text-ink aria-[current]:bg-brand-soft aria-[current]:font-medium aria-[current]:text-brand"
         >
           {labels[option]}
         </a>

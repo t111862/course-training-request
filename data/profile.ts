@@ -14,4 +14,6 @@ export type Profile = {
   department: Department;
   extension: string;
   role: Role;
+  /** When the account was created. */
+  createdAt: string;
 };

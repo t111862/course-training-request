@@ -25,6 +25,17 @@ export function formatDate(isoDate: string, locale: Locale) {
   });
 }
 
+/** The day of a saved moment in Kuwait, with the time when asked for. */
+export function formatMoment(isoTime: string, locale: Locale, withTime = false) {
+  return new Intl.DateTimeFormat(intlLocales[locale], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...(withTime && { hour: "numeric", minute: "2-digit", hour12: true }),
+    timeZone: "Asia/Kuwait",
+  }).format(new Date(isoTime));
+}
+
 export function formatDay(isoDate: string, locale: Locale) {
   return formatDatePart(isoDate, locale, { day: "numeric" });
 }

@@ -1,26 +1,21 @@
 import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
-import type { Locale } from "@/lib/i18n";
 
 type ProfileCardProps = {
   profile: Profile;
-  locale: Locale;
   labels: Dictionary["account"];
   roles: Dictionary["roles"];
 };
 
+/** What the user cannot change: the email and the role. */
 export function ProfileCard({
   profile,
-  locale,
   labels,
   roles,
 }: ProfileCardProps) {
   const items = [
-    { label: labels.name, value: profile.displayName[locale] },
     { label: labels.email, value: profile.email },
     { label: labels.role, value: roles[profile.role] },
-    { label: labels.department, value: profile.department[locale] },
-    { label: labels.extension, value: profile.extension },
   ];
 
   return (

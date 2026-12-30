@@ -61,7 +61,7 @@ export function AddMenu({ labels, role }: AddMenuProps) {
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 font-medium text-muted max-sm:px-1.5 max-sm:text-sm hover:text-ink aria-expanded:bg-brand-soft aria-expanded:text-brand"
+        className="inline-flex min-h-11 max-sm:min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 font-medium text-muted max-sm:px-1 max-sm:text-sm hover:text-ink aria-expanded:bg-brand-soft aria-expanded:text-brand"
       >
         {labels.menu}
         <svg

@@ -15,6 +15,7 @@ type ProfileRecord = {
   name: string;
   extension: string;
   role: Role;
+  created_at: string;
   departments: DepartmentRecord;
 };
 
@@ -34,7 +35,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select(`employee_id, name, extension, role, departments (${departmentColumns})`)
+    .select(`employee_id, name, extension, role, created_at, departments (${departmentColumns})`)
     .eq("id", claims.sub)
     .maybeSingle<ProfileRecord>();
   if (error) throw new Error(`Could not load the profile: ${error.message}`);
@@ -47,8 +48,17 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     department: toDepartment(data.departments),
     extension: data.extension,
     role: data.role,
+    createdAt: data.created_at,
   };
 });
+
+/** When the user last typed the password. Kept by Supabase Auth. */
+export async function getLastSignIn(): Promise<string | null> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw new Error(`Could not load the last sign-in: ${error.message}`);
+  return data.user.last_sign_in_at ?? null;
+}
 
 /** The database updates `modification_at` and the employee record by itself. */
 export async function updateProfile(

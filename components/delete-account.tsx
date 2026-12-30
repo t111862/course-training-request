@@ -31,7 +31,7 @@ export function DeleteAccount({ closeLabel, ...props }: DeleteAccountProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`${dangerButton} sm:ms-auto`}
+        className={dangerButton}
       >
         {labels.open}
       </button>

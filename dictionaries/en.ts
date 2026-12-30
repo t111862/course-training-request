@@ -16,7 +16,15 @@ export type Dictionary = {
     available: string;
     approvals: string;
     departments: string;
-    profile: string;
+  };
+  userBar: {
+    label: string;
+    department: string;
+    lastLogin: string;
+    userSince: string;
+    edit: string;
+    logOut: string;
+    loggingOut: string;
   };
   home: {
     title: string;
@@ -146,16 +154,11 @@ export type Dictionary = {
     intro: string;
     loading: string;
     loadFailed: { title: string; body: string };
-    logOut: string;
-    loggingOut: string;
     edit: {
-      open: string;
-      title: string;
-      intro: string;
       fixedDepartment: string;
       submit: string;
       submitting: string;
-      cancel: string;
+      saved: string;
       failed: string;
     };
     remove: {
@@ -248,7 +251,15 @@ export const en: Dictionary = {
     available: "Available",
     approvals: "Approvals",
     departments: "Departments",
-    profile: "Profile",
+  },
+  userBar: {
+    label: "Your account",
+    department: "Department:",
+    lastLogin: "Last login:",
+    userSince: "User since:",
+    edit: "Edit profile",
+    logOut: "Log out",
+    loggingOut: "Logging out…",
   },
   home: {
     title: "Requested courses",
@@ -419,24 +430,20 @@ export const en: Dictionary = {
     signIn: "Sign in",
   },
   profile: {
-    title: "Profile",
-    intro: "Your name and department appear on the courses you request.",
+    title: "Edit profile",
+    intro:
+      "Your name and department appear on the courses you request, earlier ones too.",
     loading: "Loading your profile…",
     loadFailed: {
       title: "Your profile could not be loaded",
       body: "Reload the page, or log out and sign in again.",
     },
-    logOut: "Log out",
-    loggingOut: "Logging out…",
     edit: {
-      open: "Edit profile",
-      title: "Edit profile",
-      intro: "Your earlier requests show the new name and department too.",
       fixedDepartment:
         "You supervise this department, so you cannot change it here.",
       submit: "Save changes",
       submitting: "Saving…",
-      cancel: "Cancel",
+      saved: "Your changes are saved.",
       failed:
         "Your changes were not saved. Check your connection and save again.",
     },
