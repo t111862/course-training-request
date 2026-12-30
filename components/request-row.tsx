@@ -1,4 +1,6 @@
+import { decideRequest } from "@/app/actions";
 import { DateTile } from "@/components/date-tile";
+import { DecisionButtons } from "@/components/decision-buttons";
 import { RequestField } from "@/components/request-field";
 import { StatusBadge } from "@/components/status-badge";
 import type { TrainingRequest } from "@/data/requests";
@@ -63,6 +65,16 @@ export function RequestRow({ request, locale, dictionary }: RequestRowProps) {
           <StatusBadge status={request.status} labels={dictionary.status} />
         </RequestField>
       </dl>
+
+      {request.canDecide && (
+        <div className="col-span-full lg:col-start-2">
+          <DecisionButtons
+            subject={request.id}
+            labels={dictionary.decision}
+            decide={(approve) => decideRequest(request.id, approve)}
+          />
+        </div>
+      )}
     </li>
   );
 }

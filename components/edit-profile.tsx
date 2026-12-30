@@ -75,6 +75,9 @@ function EditProfileForm({
     onSaved: onClose,
   });
 
+  // The department decides which employees a supervisor sees, so it stays.
+  const keepsDepartment = profile.role === "supervisor";
+
   return (
     <form noValidate onSubmit={handleSubmit} className="grid gap-5">
       <NameField labels={account} errors={errors} profile={profile} />
@@ -82,7 +85,8 @@ function EditProfileForm({
         locale={locale}
         labels={account}
         errors={errors}
-        departments={departments}
+        departments={keepsDepartment ? [profile.department] : departments}
+        departmentHint={keepsDepartment ? labels.fixedDepartment : undefined}
         profile={profile}
       />
       {saveFailed && <FormAlert message={labels.failed} />}

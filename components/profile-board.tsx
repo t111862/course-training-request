@@ -17,7 +17,7 @@ type ProfileBoardProps = { locale: Locale; dictionary: Dictionary };
 export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
   await io();
 
-  const { profile: labels, account, add } = dictionary;
+  const { profile: labels, account, add, roles } = dictionary;
   let profile: Profile | null = null;
   let departments: Department[] = [];
   try {
@@ -38,7 +38,12 @@ export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
 
   return (
     <div className="mt-8 max-w-2xl">
-      <ProfileCard profile={profile} locale={locale} labels={account} />
+      <ProfileCard
+        profile={profile}
+        locale={locale}
+        labels={account}
+        roles={roles}
+      />
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <EditProfile
           profile={profile}

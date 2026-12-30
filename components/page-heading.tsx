@@ -1,4 +1,6 @@
-type PageHeadingProps = { title: string; intro: string };
+import type { ReactNode } from "react";
+
+type PageHeadingProps = { title: string; intro: ReactNode };
 
 export function PageHeading({ title, intro }: PageHeadingProps) {
   return (

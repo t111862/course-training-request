@@ -2,13 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useAddPopups } from "@/components/add-popups";
+import type { CourseEditorRole } from "@/components/course-form";
 import type { Dictionary } from "@/dictionaries/en";
 
-type AddMenuProps = { labels: Dictionary["add"] };
+type AddMenuProps = { labels: Dictionary["add"]; role: CourseEditorRole };
 
-/** The Add button and its dropdown. Each choice opens its own popup. */
-export function AddMenu({ labels }: AddMenuProps) {
-  const { openEmployee, openDepartment } = useAddPopups();
+/** The Add button and its dropdown. Supervisors can only add courses. */
+export function AddMenu({ labels, role }: AddMenuProps) {
+  const { openCourse, openEmployee, openDepartment } = useAddPopups();
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -35,14 +36,19 @@ export function AddMenu({ labels }: AddMenuProps) {
   }
 
   const choices = [
-    { label: labels.employee, open: openEmployee },
-    { label: labels.department, open: openDepartment },
+    { label: labels.course, open: () => openCourse(role) },
+    ...(role === "manager"
+      ? [
+          { label: labels.department, open: () => openDepartment() },
+          { label: labels.employee, open: openEmployee },
+        ]
+      : []),
   ];
 
   return (
     <div
       ref={container}
-      className="relative max-md:flex-1"
+      className="relative max-lg:flex-1"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !isOpen) return;
         setIsOpen(false);
@@ -69,7 +75,7 @@ export function AddMenu({ labels }: AddMenuProps) {
       {isOpen && (
         <ul
           id={listId}
-          className="absolute end-0 top-full z-10 mt-1 w-max min-w-full rounded-lg border border-line bg-surface p-1 shadow-lg md:start-0 md:end-auto"
+          className="absolute end-0 top-full z-10 mt-1 w-max min-w-full rounded-lg border border-line bg-surface p-1 shadow-lg lg:start-0 lg:end-auto"
         >
           {choices.map(({ label, open }) => (
             <li key={label}>

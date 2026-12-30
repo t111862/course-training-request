@@ -1,4 +1,5 @@
 import "server-only";
+import type { Profile } from "@/data/profile";
 import type {
   Currency,
   RequestStatus,
@@ -9,6 +10,7 @@ import {
   toEmployee,
   type EmployeeRecord,
 } from "@/lib/employees-db";
+import type { ActionResult } from "@/lib/save-result";
 import { getSupabase } from "@/lib/supabase";
 import type { NewRequest } from "@/lib/validate-request";
 
@@ -27,7 +29,7 @@ type RequestRecord = {
 /** Each request comes with its employee from the `employees` table. */
 const requestColumns = `*, employees (${employeeColumns})`;
 
-function toRequest(record: RequestRecord): TrainingRequest {
+function toRequest(record: RequestRecord, user: Profile): TrainingRequest {
   return {
     id: `TR-${record.id}`,
     employee: toEmployee(record.employees),
@@ -38,11 +40,20 @@ function toRequest(record: RequestRecord): TrainingRequest {
     cost: record.cost,
     currency: record.currency,
     status: record.status,
+    // The list only holds what the user may see. The database checks this again.
+    canDecide:
+      record.status === "pending" &&
+      (user.role === "manager" ||
+        (user.role === "supervisor" &&
+          record.employees.emp_id !== user.employeeId)),
   };
 }
 
-/** All requests, newest first. */
-export async function listRequests(): Promise<TrainingRequest[]> {
+/**
+ * Newest first. The database returns an employee's own requests, those of a
+ * supervisor's department, or all of them for a manager.
+ */
+export async function listRequests(user: Profile): Promise<TrainingRequest[]> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from("training_requests")
@@ -50,7 +61,7 @@ export async function listRequests(): Promise<TrainingRequest[]> {
     .order("id", { ascending: false })
     .overrideTypes<RequestRecord[], { merge: false }>();
   if (error) throw new Error(`Could not load requests: ${error.message}`);
-  return data.map(toRequest);
+  return data.map((record) => toRequest(record, user));
 }
 
 /**
@@ -59,13 +70,13 @@ export async function listRequests(): Promise<TrainingRequest[]> {
  */
 export async function insertRequest(
   request: NewRequest,
-  employeeId: number,
+  user: Profile,
 ): Promise<TrainingRequest> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from("training_requests")
     .insert({
-      employee_number: employeeId,
+      employee_number: user.employeeId,
       course: request.course,
       starts_on: request.startsOn,
       days: request.days,
@@ -75,5 +86,21 @@ export async function insertRequest(
     .select(requestColumns)
     .single<RequestRecord>();
   if (error) throw new Error(`Could not save the request: ${error.message}`);
-  return toRequest(data);
+  return toRequest(data, user);
+}
+
+/** Supervisors for their employees, managers for everyone. */
+export async function setRequestStatus(
+  id: number,
+  status: RequestStatus,
+): Promise<ActionResult> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from("training_requests")
+    .update({ status })
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(`Could not save the decision: ${error.message}`);
+  // Nothing is updated when someone already decided.
+  return data.length > 0 ? "done" : "failed";
 }

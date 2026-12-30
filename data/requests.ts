@@ -24,4 +24,6 @@ export type TrainingRequest = {
   cost: number;
   currency: Currency;
   status: RequestStatus;
+  /** True when the signed-in user may approve or reject it. */
+  canDecide: boolean;
 };

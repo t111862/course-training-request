@@ -1,6 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { translateName } from "@/data/employees";
-import type { Profile } from "@/data/profile";
+import type { Profile, Role } from "@/data/profile";
 import {
   departmentColumns,
   toDepartment,
@@ -13,6 +14,7 @@ type ProfileRecord = {
   employee_id: number;
   name: string;
   extension: string;
+  role: Role;
   departments: DepartmentRecord;
 };
 
@@ -22,14 +24,17 @@ async function getUser() {
   return { supabase, claims: data?.claims };
 }
 
-/** The signed-in user's profile. Null when signed out or when the account is deleted. */
-export async function getProfile(): Promise<Profile | null> {
+/**
+ * The signed-in user's profile. Null when signed out or when the account is deleted.
+ * Loaded once per page, however many components ask for it.
+ */
+export const getProfile = cache(async (): Promise<Profile | null> => {
   const { supabase, claims } = await getUser();
   if (!claims) return null;
 
   const { data, error } = await supabase
     .from("profiles")
-    .select(`employee_id, name, extension, departments (${departmentColumns})`)
+    .select(`employee_id, name, extension, role, departments (${departmentColumns})`)
     .eq("id", claims.sub)
     .maybeSingle<ProfileRecord>();
   if (error) throw new Error(`Could not load the profile: ${error.message}`);
@@ -41,8 +46,9 @@ export async function getProfile(): Promise<Profile | null> {
     email: claims.email ?? "",
     department: toDepartment(data.departments),
     extension: data.extension,
+    role: data.role,
   };
-}
+});
 
 /** The database updates `modification_at` and the employee record by itself. */
 export async function updateProfile(

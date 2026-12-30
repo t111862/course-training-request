@@ -4,6 +4,7 @@ import { RequestBrowser } from "@/components/request-browser";
 import type { TrainingRequest } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
+import { getProfile } from "@/lib/profiles-db";
 import { listRequests } from "@/lib/requests-db";
 import { translateCourse } from "@/lib/translate-course";
 
@@ -15,10 +16,16 @@ export async function RequestBoard({ locale, dictionary }: RequestBoardProps) {
 
   let requests: TrainingRequest[];
   try {
-    requests = await listRequests();
+    const profile = await getProfile();
+    if (!profile) throw new Error("Could not load requests: signed out");
+    requests = await listRequests(profile);
   } catch (error) {
     console.error(error);
     return <ListMessage role="alert" {...dictionary.home.loadFailed} />;
+  }
+
+  if (requests.length === 0) {
+    return <ListMessage role="status" {...dictionary.home.empty} />;
   }
 
   const translated = await Promise.all(

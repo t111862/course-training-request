@@ -6,12 +6,19 @@ type ProfileCardProps = {
   profile: Profile;
   locale: Locale;
   labels: Dictionary["account"];
+  roles: Dictionary["roles"];
 };
 
-export function ProfileCard({ profile, locale, labels }: ProfileCardProps) {
+export function ProfileCard({
+  profile,
+  locale,
+  labels,
+  roles,
+}: ProfileCardProps) {
   const items = [
     { label: labels.name, value: profile.displayName[locale] },
     { label: labels.email, value: profile.email },
+    { label: labels.role, value: roles[profile.role] },
     { label: labels.department, value: profile.department[locale] },
     { label: labels.extension, value: profile.extension },
   ];

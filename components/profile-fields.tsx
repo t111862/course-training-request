@@ -21,6 +21,7 @@ type DepartmentFieldsProps = FieldProps & {
   locale: Locale;
   /** Only departments that are saved in the database. */
   departments: Department[];
+  departmentHint?: string;
 };
 
 export function NameField({ labels, errors, profile }: FieldProps) {
@@ -43,6 +44,7 @@ export function DepartmentAndExtensionFields({
   labels,
   errors,
   departments,
+  departmentHint,
   profile,
 }: DepartmentFieldsProps) {
   return (
@@ -56,6 +58,7 @@ export function DepartmentAndExtensionFields({
           value: item.en,
           label: item[locale],
         }))}
+        hint={departmentHint}
         error={errors.department && labels.errors.department}
       />
       <TextField

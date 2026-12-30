@@ -2,10 +2,12 @@ import { io } from "next/cache";
 import { CourseRow } from "@/components/course-row";
 import { ListMessage } from "@/components/list-message";
 import type { Course } from "@/data/courses";
+import type { Role } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import { listCourses } from "@/lib/courses-db";
 import { formatCount } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
+import { getProfile } from "@/lib/profiles-db";
 import { getToday } from "@/lib/validate-request";
 
 type CourseBoardProps = { locale: Locale; dictionary: Dictionary };
@@ -15,7 +17,11 @@ export async function CourseBoard({ locale, dictionary }: CourseBoardProps) {
   await io();
 
   let courses: Course[];
+  let role: Role;
   try {
+    const profile = await getProfile();
+    if (!profile) throw new Error("Could not load courses: signed out");
+    role = profile.role;
     courses = await listCourses(getToday());
   } catch (error) {
     console.error(error);
@@ -35,6 +41,7 @@ export async function CourseBoard({ locale, dictionary }: CourseBoardProps) {
           <CourseRow
             key={course.id}
             course={course}
+            role={role}
             locale={locale}
             dictionary={dictionary}
           />

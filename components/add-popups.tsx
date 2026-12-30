@@ -8,20 +8,24 @@ import {
   type ReactNode,
 } from "react";
 import { loadDepartments, loadProfile } from "@/app/actions";
+import { CourseForm, type CourseEditorRole } from "@/components/course-form";
 import { DepartmentForm } from "@/components/department-form";
 import { EmployeeForm } from "@/components/employee-form";
 import { FormAlert } from "@/components/form-alert";
 import { Modal } from "@/components/modal";
 import { RequestForm } from "@/components/request-form";
 import type { Course } from "@/data/courses";
-import type { Department } from "@/data/employees";
+import type { Department, SavedDepartment } from "@/data/employees";
 import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 
 type AddPopups = {
   openEmployee: () => void;
-  openDepartment: () => void;
+  /** With a department, the popup edits it. */
+  openDepartment: (department?: SavedDepartment) => void;
+  /** With a course, the popup edits it. */
+  openCourse: (role: CourseEditorRole, course?: Course) => void;
   /** With a course, the form is already filled in. */
   openRequest: (course?: Course) => void;
 };
@@ -35,13 +39,14 @@ export function useAddPopups() {
 }
 
 type Popup =
-  | { kind: "department" }
+  | { kind: "department"; department?: SavedDepartment }
+  | { kind: "course"; role: CourseEditorRole; course?: Course }
   | { kind: "employee"; departments: Department[] }
   | { kind: "request"; profile: Profile; course?: Course };
 
 /** The title shows at once, while the form waits for its list. */
 type PopupState = {
-  kind: Popup["kind"];
+  heading: { title: string; intro: string };
   content: Popup | "loading" | "failed";
 };
 
@@ -49,7 +54,12 @@ type AddPopupsProviderProps = {
   locale: Locale;
   labels: Pick<
     Dictionary,
-    "add" | "departmentForm" | "employeeForm" | "form" | "currencies"
+    | "add"
+    | "courseForm"
+    | "departmentForm"
+    | "employeeForm"
+    | "form"
+    | "currencies"
   >;
   children: ReactNode;
 };
@@ -65,36 +75,41 @@ export function AddPopupsProvider({
 
   /** Loads the list each time, so whatever was just saved is in it. */
   async function open(
-    kind: Popup["kind"],
+    heading: PopupState["heading"],
     load: () => Promise<Popup | null>,
   ) {
-    const opened: PopupState = { kind, content: "loading" };
+    const opened: PopupState = { heading, content: "loading" };
     setPopup(opened);
     // The server may not be reached.
     const content = (await load().catch(() => null)) ?? "failed";
     // Ignored when the popup was closed in the meantime.
-    setPopup((current) => (current === opened ? { kind, content } : current));
+    setPopup((current) => (current === opened ? { heading, content } : current));
   }
 
   const popups: AddPopups = {
-    openDepartment: () =>
-      setPopup({ kind: "department", content: { kind: "department" } }),
+    openDepartment: (department) =>
+      setPopup({
+        heading: department ? labels.departmentForm.edit : labels.departmentForm,
+        content: { kind: "department", department },
+      }),
+    openCourse: (role, course) =>
+      setPopup({
+        heading: {
+          title: course ? labels.courseForm.editTitle : labels.courseForm.title,
+          intro: labels.courseForm[role].intro,
+        },
+        content: { kind: "course", role, course },
+      }),
     openEmployee: () =>
-      open("employee", async () => {
+      open(labels.employeeForm, async () => {
         const departments = await loadDepartments();
         return departments && { kind: "employee", departments };
       }),
     openRequest: (course) =>
-      open("request", async () => {
+      open(labels.form, async () => {
         const profile = await loadProfile();
         return profile && { kind: "request", profile, course };
       }),
-  };
-
-  const headings = {
-    department: labels.departmentForm,
-    employee: labels.employeeForm,
-    request: labels.form,
   };
 
   function renderForm(content: PopupState["content"]) {
@@ -104,7 +119,25 @@ export function AddPopupsProvider({
 
     switch (content.kind) {
       case "department":
-        return <DepartmentForm locale={locale} labels={labels.departmentForm} />;
+        return (
+          <DepartmentForm
+            locale={locale}
+            labels={labels.departmentForm}
+            department={content.department}
+          />
+        );
+      case "course":
+        return (
+          <CourseForm
+            labels={labels.courseForm}
+            requestLabels={labels.form}
+            currencyNames={labels.currencies}
+            role={content.role}
+            course={content.course}
+            closeLabel={labels.add.close}
+            onClose={() => dialog.current?.close()}
+          />
+        );
       case "employee":
         return (
           <EmployeeForm
@@ -133,8 +166,8 @@ export function AddPopupsProvider({
       {popup && (
         <Modal
           ref={dialog}
-          title={headings[popup.kind].title}
-          intro={headings[popup.kind].intro}
+          title={popup.heading.title}
+          intro={popup.heading.intro}
           closeLabel={labels.add.close}
           onClose={() => setPopup(null)}
         >

@@ -1,3 +1,4 @@
+import type { Role } from "@/data/profile";
 import type { Currency } from "@/data/requests";
 
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
@@ -9,10 +10,18 @@ export type Dictionary = {
   siteDescription: string;
   skipToContent: string;
   language: { label: string; en: string; ar: string };
-  nav: { label: string; requested: string; available: string; profile: string };
+  nav: {
+    label: string;
+    requested: string;
+    available: string;
+    approvals: string;
+    departments: string;
+    profile: string;
+  };
   home: {
     title: string;
-    intro: string;
+    intro: Record<Role, string>;
+    empty: { title: string; body: string };
     newRequest: string;
     saved: string;
     loading: string;
@@ -22,12 +31,17 @@ export type Dictionary = {
     title: string;
     intro: string;
     request: string;
+    edit: string;
+    deleteIntro: string;
+    audience: string;
+    everyone: string;
     loading: string;
     loadFailed: { title: string; body: string };
     empty: { title: string; body: string };
   };
   add: {
     menu: string;
+    course: string;
     employee: string;
     department: string;
     close: string;
@@ -43,6 +57,7 @@ export type Dictionary = {
     submitting: string;
     saved: string;
     saveFailed: string;
+    edit: { title: string; intro: string; saved: string };
     errors: { nameEn: string; nameAr: string; taken: string };
   };
   employeeForm: {
@@ -87,6 +102,7 @@ export type Dictionary = {
     name: string;
     nameHint: string;
     email: string;
+    role: string;
     password: string;
     passwordHint: string;
     department: string;
@@ -136,6 +152,7 @@ export type Dictionary = {
       open: string;
       title: string;
       intro: string;
+      fixedDepartment: string;
       submit: string;
       submitting: string;
       cancel: string;
@@ -151,6 +168,48 @@ export type Dictionary = {
       failed: string;
       wrongPassword: string;
     };
+  };
+  roles: Record<Role, string>;
+  denied: { title: string; body: string };
+  decision: { approve: string; reject: string; failed: string };
+  remove: {
+    open: string;
+    title: string;
+    submitting: string;
+    cancel: string;
+    failed: string;
+  };
+  approvals: {
+    title: string;
+    intro: Record<Role, string>;
+    loading: string;
+    loadFailed: { title: string; body: string };
+    empty: Record<"supervisor" | "manager", { title: string; body: string }>;
+    newCourse: string;
+    editedCourse: string;
+    sentBy: string;
+    before: string;
+  };
+  departments: {
+    title: string;
+    intro: string;
+    loading: string;
+    loadFailed: { title: string; body: string };
+    empty: { title: string; body: string };
+    edit: string;
+    deleteIntro: string;
+    inUse: string;
+  };
+  courseForm: {
+    title: string;
+    editTitle: string;
+    titleEn: string;
+    titleAr: string;
+    submitting: string;
+    saveFailed: string;
+    supervisor: { intro: string; submit: string; saved: string };
+    manager: { intro: string; submit: string; saved: string };
+    errors: { titleEn: string; titleAr: string; waiting: string };
   };
   filters: {
     searchLabel: string;
@@ -187,11 +246,22 @@ export const en: Dictionary = {
     label: "Main",
     requested: "Requested",
     available: "Available",
+    approvals: "Approvals",
+    departments: "Departments",
     profile: "Profile",
   },
   home: {
     title: "Requested courses",
-    intro: "Every course your employees have requested, newest first.",
+    intro: {
+      employee: "The courses you have requested, newest first.",
+      supervisor:
+        "Your own requests and those of your department's employees, newest first.",
+      manager: "Every course that has been requested, newest first.",
+    },
+    empty: {
+      title: "No requests yet",
+      body: "Choose New request to ask for a course.",
+    },
     newRequest: "New request",
     saved: "Request submitted.",
     loading: "Loading requests…",
@@ -204,6 +274,11 @@ export const en: Dictionary = {
     title: "Available courses",
     intro: "Courses that have not started yet, soonest first.",
     request: "Request course",
+    edit: "Edit",
+    deleteIntro:
+      "This cannot be undone. Requests that were already sent for it stay in the list.",
+    audience: "For:",
+    everyone: "All departments",
     loading: "Loading courses…",
     loadFailed: {
       title: "The courses could not be loaded",
@@ -216,6 +291,7 @@ export const en: Dictionary = {
   },
   add: {
     menu: "Add",
+    course: "Add course",
     employee: "Add employee",
     department: "Add department",
     close: "Close",
@@ -233,6 +309,11 @@ export const en: Dictionary = {
     saved: "Department saved. You can now choose it for new employees:",
     saveFailed:
       "The department was not saved. Check your connection and save again.",
+    edit: {
+      title: "Edit department",
+      intro: "The new name also shows on its employees and their requests.",
+      saved: "Department saved:",
+    },
     errors: {
       nameEn: "Enter the name in English letters.",
       nameAr: "Enter the name in Arabic letters.",
@@ -263,7 +344,7 @@ export const en: Dictionary = {
   },
   form: {
     title: "New course request",
-    intro: "Fill in the training details and send them to your manager.",
+    intro: "Fill in the training details and send them for approval.",
     employeeCard: { id: "ID", name: "Name", department: "Department" },
     course: "Course name",
     startsOn: "Start date",
@@ -294,6 +375,7 @@ export const en: Dictionary = {
     name: "Name",
     nameHint: "Use a made-up name.",
     email: "Email",
+    role: "Role",
     password: "Password",
     passwordHint: "At least 8 characters.",
     department: "Department",
@@ -350,6 +432,8 @@ export const en: Dictionary = {
       open: "Edit profile",
       title: "Edit profile",
       intro: "Your earlier requests show the new name and department too.",
+      fixedDepartment:
+        "You supervise this department, so you cannot change it here.",
       submit: "Save changes",
       submitting: "Saving…",
       cancel: "Cancel",
@@ -366,6 +450,97 @@ export const en: Dictionary = {
       cancel: "Keep account",
       failed: "Your account was not deleted. Wait a moment and try again.",
       wrongPassword: "Enter your current password.",
+    },
+  },
+  roles: {
+    employee: "Employee",
+    supervisor: "Supervisor",
+    manager: "Manager",
+  },
+  denied: {
+    title: "You cannot open this page",
+    body: "It is not part of your role.",
+  },
+  decision: {
+    approve: "Approve",
+    reject: "Reject",
+    failed: "The decision was not saved. Reload the page and try again.",
+  },
+  remove: {
+    open: "Delete",
+    title: "Delete “{name}”?",
+    submitting: "Deleting…",
+    cancel: "Keep it",
+    failed: "It was not deleted. Reload the page and try again.",
+  },
+  approvals: {
+    title: "Course approvals",
+    intro: {
+      employee: "New courses and edits that wait for a manager.",
+      supervisor: "The courses and edits you sent to the manager.",
+      manager: "New courses and edits that supervisors sent to you.",
+    },
+    loading: "Loading approvals…",
+    loadFailed: {
+      title: "The approvals could not be loaded",
+      body: "Reload the page to try again.",
+    },
+    empty: {
+      supervisor: {
+        title: "You have not sent any courses yet",
+        body: "Choose Add, then Add course, or edit an available course.",
+      },
+      manager: {
+        title: "Nothing to approve",
+        body: "Courses that supervisors send appear here.",
+      },
+    },
+    newCourse: "New course",
+    editedCourse: "Edited course",
+    sentBy: "Sent by",
+    before: "Now:",
+  },
+  departments: {
+    title: "Departments",
+    intro: "Every department that employees and courses can belong to.",
+    loading: "Loading departments…",
+    loadFailed: {
+      title: "The departments could not be loaded",
+      body: "Reload the page to try again.",
+    },
+    empty: {
+      title: "No departments yet",
+      body: "Choose Add, then Add department.",
+    },
+    edit: "Edit",
+    deleteIntro: "This cannot be undone.",
+    inUse:
+      "This department still has employees or courses, so it cannot be deleted.",
+  },
+  courseForm: {
+    title: "New course",
+    editTitle: "Edit course",
+    titleEn: "Name in English",
+    titleAr: "Name in Arabic",
+    submitting: "Saving…",
+    saveFailed:
+      "The course was not saved. Check your connection and save again.",
+    supervisor: {
+      intro:
+        "The manager checks it first. A new course is for your department only.",
+      submit: "Send for approval",
+      saved: "Sent to the manager. You can follow it under Approvals.",
+    },
+    manager: {
+      intro: "The available courses change as soon as you save.",
+      submit: "Save course",
+      saved: "Course saved.",
+    },
+    errors: {
+      titleEn: "Enter the name in English letters.",
+      titleAr: "Enter the name in Arabic letters.",
+      waiting:
+        "Another edit to this course is still waiting for the manager.",
     },
   },
   filters: {

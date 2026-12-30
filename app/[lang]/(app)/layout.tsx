@@ -12,12 +12,20 @@ export default async function AppLayout({
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dictionary = getDictionary(lang);
-  const { add, departmentForm, employeeForm, form, currencies } = dictionary;
+  const { add, courseForm, departmentForm, employeeForm, form, currencies } =
+    dictionary;
 
   return (
     <AddPopupsProvider
       locale={lang}
-      labels={{ add, departmentForm, employeeForm, form, currencies }}
+      labels={{
+        add,
+        courseForm,
+        departmentForm,
+        employeeForm,
+        form,
+        currencies,
+      }}
     >
       <SiteHeader locale={lang} dictionary={dictionary} showNav />
       <main

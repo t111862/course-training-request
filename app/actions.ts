@@ -4,10 +4,21 @@ import { refresh } from "next/cache";
 import type { Department, Employee } from "@/data/employees";
 import type { Profile } from "@/data/profile";
 import type { TrainingRequest } from "@/data/requests";
-import { insertDepartment, listDepartments } from "@/lib/departments-db";
+import {
+  insertCourseChange,
+  setChangeStatus,
+} from "@/lib/course-changes-db";
+import { removeCourse, saveCourseDetails } from "@/lib/courses-db";
+import {
+  listDepartments,
+  removeDepartment,
+  saveDepartment,
+} from "@/lib/departments-db";
 import { insertEmployee } from "@/lib/employees-db";
 import { getProfile } from "@/lib/profiles-db";
-import { insertRequest } from "@/lib/requests-db";
+import { insertRequest, setRequestStatus } from "@/lib/requests-db";
+import type { ActionResult, SaveResult } from "@/lib/save-result";
+import { validateCourse, type CourseErrors } from "@/lib/validate-course";
 import {
   validateDepartment,
   type DepartmentErrors,
@@ -29,7 +40,7 @@ export type CreateEmployeeResult =
   | { status: "invalid"; errors: EmployeeErrors }
   | { status: "failed" };
 
-export type CreateDepartmentResult =
+export type SaveDepartmentResult =
   | { status: "saved"; department: Department }
   | { status: "invalid"; errors: DepartmentErrors }
   | { status: "failed" };
@@ -45,7 +56,7 @@ export async function createRequest(
   try {
     const profile = await getProfile();
     if (!profile) return { status: "failed" };
-    const saved = await insertRequest(request, profile.employeeId);
+    const saved = await insertRequest(request, profile);
     refresh();
     return { status: "saved", request: saved };
   } catch (error) {
@@ -54,7 +65,7 @@ export async function createRequest(
   }
 }
 
-// Any signed-in user can add employees and departments.
+// Only managers can add employees and departments. The database checks the role.
 export async function createEmployee(
   form: FormData,
 ): Promise<CreateEmployeeResult> {
@@ -86,17 +97,20 @@ export async function loadProfile(): Promise<Profile | null> {
   }
 }
 
-export async function createDepartment(
+/** Without an ID it adds a department. */
+export async function submitDepartment(
+  id: number | null,
   form: FormData,
-): Promise<CreateDepartmentResult> {
+): Promise<SaveDepartmentResult> {
   const { errors, department } = validateDepartment(form);
   if (!department) return { status: "invalid", errors };
 
   try {
-    const saved = await insertDepartment(department);
+    const saved = await saveDepartment(department, id);
     if (saved === "taken") {
       return { status: "invalid", errors: { taken: true } };
     }
+    refresh();
     return { status: "saved", department: saved };
   } catch (error) {
     console.error(error);
@@ -112,4 +126,74 @@ export async function loadDepartments(): Promise<Department[] | null> {
     console.error(error);
     return null;
   }
+}
+
+/**
+ * A manager's course is saved at once. A supervisor's course waits for a manager.
+ * Without an ID it is a new course.
+ */
+export async function submitCourse(
+  id: number | null,
+  form: FormData,
+): Promise<SaveResult<CourseErrors>> {
+  const { errors, course } = validateCourse(form, getToday());
+  if (!course) return { status: "invalid", errors };
+
+  try {
+    const profile = await getProfile();
+    if (profile?.role === "manager") {
+      await saveCourseDetails(course, id);
+    } else if (profile?.role === "supervisor") {
+      if ((await insertCourseChange(course, id)) === "waiting") {
+        return { status: "invalid", errors: { waiting: true } };
+      }
+    } else {
+      return { status: "failed" };
+    }
+    refresh();
+    return { status: "saved" };
+  } catch (error) {
+    console.error(error);
+    return { status: "failed" };
+  }
+}
+
+/** Runs a one-click change, then reloads the lists. */
+async function runAction(
+  change: () => Promise<ActionResult>,
+): Promise<ActionResult> {
+  try {
+    const result = await change();
+    if (result === "done") refresh();
+    return result;
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
+}
+
+export async function deleteCourse(id: number): Promise<ActionResult> {
+  return runAction(() => removeCourse(id));
+}
+
+export async function deleteDepartment(id: number): Promise<ActionResult> {
+  return runAction(() => removeDepartment(id));
+}
+
+/** The ID is as shown in the list, such as "TR-1013". */
+export async function decideRequest(
+  id: string,
+  approve: boolean,
+): Promise<ActionResult> {
+  const number = Number(id.replace("TR-", ""));
+  return runAction(() =>
+    setRequestStatus(number, approve ? "approved" : "rejected"),
+  );
+}
+
+export async function decideCourseChange(
+  id: number,
+  approve: boolean,
+): Promise<ActionResult> {
+  return runAction(() => setChangeStatus(id, approve ? "approved" : "rejected"));
 }

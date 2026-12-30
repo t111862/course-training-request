@@ -16,22 +16,28 @@ Built with Next.js (App Router), TypeScript and Tailwind CSS.
 
 - Each language has its own URL: `/en` and `/ar`. `proxy.ts` sends every other URL to the user's language.
 - All screens live under `app/[lang]`. Its layout sets `lang` and `dir` on the page.
-- Signed-in users have three pages: requested courses (`/en`), available courses (`/en/available`) and their profile (`/en/profile`). They are in `app/[lang]/(app)`. The sign-in and sign-up pages are in `app/[lang]/(auth)`. `proxy.ts` sends signed-out visitors to `/en/sign-in`. The Add menu in the header opens two popups: add employee and add department. "New request" and "Request course" open the course request popup. `components/add-popups.tsx` lets any button open them.
+- All signed-in users have three pages: requested courses (`/en`), available courses (`/en/available`) and their profile (`/en/profile`). Supervisors and managers also have `/en/approvals`, and managers have `/en/departments`. They are in `app/[lang]/(app)`. The sign-in and sign-up pages are in `app/[lang]/(auth)`. `proxy.ts` sends signed-out visitors to `/en/sign-in`. The Add menu in the header opens the add course popup for supervisors, and add course, department and employee for managers. "New request" and "Request course" open the course request popup. `components/add-popups.tsx` lets any button open them.
 - All visible text comes from `dictionaries/en.ts` and `dictionaries/ar.ts`. Never write text directly in a component. TypeScript fails if a translation is missing.
 - Use logical Tailwind classes (`ps-4`, `ms-auto`, `text-start`), not left/right ones, so layouts flip in Arabic.
 - A course name that is not in the page's language is translated by MyMemory, a free public service (`lib/translate-course.ts`), and marked "(Translated)" or "(مترجم)". The database keeps only the name as typed.
 - Employees are in the Supabase table `employees` (`emp_id`, `emp_name`, `emp_deprmnt`), created in the dashboard. People are labelled "Employee 101", not given names. IDs have at most 6 digits, so a civil ID cannot be saved.
 - Departments are in the table `departments`, with an English and an Arabic name. `emp_deprmnt` must match a `name_en`, so an employee can only have a saved department.
 - `data/employees.ts` translates "Employee 101" labels.
+- `profiles.role` is `employee`, `supervisor` or `manager`. Everyone who signs up is an employee. The app cannot change a role: do it in the Supabase dashboard, in the table `profiles`.
+- An employee sees only their own requests and profile.
+- A supervisor also sees and decides on the requests of their employees: the employees in the same department. A supervisor's own requests are decided by a manager. Supervisors cannot change their own department.
+- A supervisor's new course or course edit is saved in `course_changes` and waits for a manager. When it is approved, a database trigger updates `courses`. A new course is only for the supervisor's department (`courses.department_id`). Without a department, a course is for everyone.
+- A manager sees everything, decides on any pending request or course change, and adds, edits and deletes courses and departments directly. A department with employees or courses cannot be deleted.
+- The rules above are database policies. The app only hides what a role cannot do.
 - Accounts use Supabase Auth: the email and password are in `auth.users`, never in our tables. "Confirm email" must stay off in Supabase, because made-up emails cannot receive a message.
 - Each account has one row in `profiles` (name, department, extension of 4 to 6 digits, `created_at`, `modification_at`). Database triggers create it at sign-up, update `modification_at` and copy the name and department to `employees`.
 - `profiles.employee_id` links the account to its employee record, numbered from 1001. New requests always use the signed-in user's record.
 - Deleting an account needs the password again. Its employee record stays only if it has requests, so the homepage keeps them.
-- Available courses are in the table `courses`. Only courses that start today or later are shown. They are added in the Supabase dashboard.
+- Available courses are in the table `courses`. Only courses that start today or later are shown. Managers add them in the app.
 - Requests are in the table `training_requests`. `employee_number` must match an `emp_id`, so only saved employees can have requests.
 - The SQL is in `supabase/migrations`.
 - Only the server talks to Supabase (`lib/supabase.ts`, `lib/*-db.ts`, `app/actions.ts`, `app/account-actions.ts`, `proxy.ts`). It uses the publishable key from `.env.local`.
-- Only signed-in users can read employees, courses and requests, add employees and departments, and add pending requests for themselves. Users can read and edit only their own profile. Signed-out visitors can read only the departments, for the sign-up form.
+- Users can add pending requests only for themselves, and read and edit only their own profile. Only managers can add employees. Signed-out visitors can read only the departments, for the sign-up form.
 - Colours are defined once in `app/globals.css`.
 
 ## Repository

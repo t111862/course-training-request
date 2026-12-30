@@ -7,17 +7,28 @@ type Translated = Record<Locale, string>;
 
 export type Department = Translated;
 
+export type SavedDepartment = Department & { id: number };
+
 export type Employee = {
   id: number;
   name: Translated;
   department: Department;
 };
 
+const labels = [
+  { en: "Employee", ar: "موظف" },
+  { en: "Supervisor", ar: "مشرف" },
+  { en: "Manager", ar: "مدير" },
+];
+
 /** Made-up labels such as "Employee 118" are translated. Other names stay as typed. */
 export function translateName(text: string): Translated {
   const plain = text.trim();
-  const number = plain.match(/^(?:employee|موظف)\s+(\d+)$/i)?.[1];
-  return number
-    ? { en: `Employee ${number}`, ar: `موظف ${number}` }
+  const [, word, number] = plain.match(/^(\S+)\s+(\d+)$/) ?? [];
+  const label = labels.find(
+    ({ en, ar }) => en.toLowerCase() === word?.toLowerCase() || ar === word,
+  );
+  return label
+    ? { en: `${label.en} ${number}`, ar: `${label.ar} ${number}` }
     : { en: plain, ar: plain };
 }

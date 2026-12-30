@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { createDepartment, type CreateDepartmentResult } from "@/app/actions";
+import { submitDepartment, type SaveDepartmentResult } from "@/app/actions";
 import { FormAlert } from "@/components/form-alert";
 import { FormSuccess } from "@/components/form-success";
 import { TextField } from "@/components/text-field";
-import type { Department } from "@/data/employees";
+import type { Department, SavedDepartment } from "@/data/employees";
 import type { Dictionary } from "@/dictionaries/en";
 import { primaryButton } from "@/lib/button-styles";
 import type { Locale } from "@/lib/i18n";
@@ -19,9 +19,15 @@ import {
 type DepartmentFormProps = {
   locale: Locale;
   labels: Dictionary["departmentForm"];
+  /** Set when a saved department is edited. */
+  department?: SavedDepartment;
 };
 
-export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
+export function DepartmentForm({
+  locale,
+  labels,
+  department: edited,
+}: DepartmentFormProps) {
   const [errors, setErrors] = useState<DepartmentErrors>({});
   const [saved, setSaved] = useState<Department | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -48,9 +54,9 @@ export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
     if (!department) return;
 
     startSaving(async () => {
-      let result: CreateDepartmentResult;
+      let result: SaveDepartmentResult;
       try {
-        result = await createDepartment(data);
+        result = await submitDepartment(edited?.id ?? null, data);
       } catch {
         // The server could not be reached.
         result = { status: "failed" };
@@ -62,7 +68,8 @@ export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
         showErrors(form, result.errors);
       } else {
         setSaved(result.department);
-        form.reset();
+        // An edited name stays in the form.
+        if (!edited) form.reset();
       }
     });
   }
@@ -71,6 +78,7 @@ export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
     <form noValidate onSubmit={handleSubmit} className="grid gap-5">
       <TextField
         name="nameEn"
+        defaultValue={edited?.en}
         lang="en"
         dir="ltr"
         maxLength={maxDepartmentLength}
@@ -80,6 +88,7 @@ export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
       />
       <TextField
         name="nameAr"
+        defaultValue={edited?.ar}
         lang="ar"
         dir="rtl"
         maxLength={maxDepartmentLength}
@@ -92,7 +101,8 @@ export function DepartmentForm({ locale, labels }: DepartmentFormProps) {
       {saveFailed && <FormAlert message={labels.saveFailed} />}
       {saved && (
         <FormSuccess>
-          {labels.saved} <bdi>{saved[locale]}</bdi>
+          {edited ? labels.edit.saved : labels.saved}{" "}
+          <bdi>{saved[locale]}</bdi>
         </FormSuccess>
       )}
 
