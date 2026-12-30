@@ -1,9 +1,8 @@
 import { currencies, type Currency } from "@/data/requests";
 import { parseNumber } from "@/lib/parse-number";
 
-/** What the form sends. The database adds the rest. */
+/** What the form sends. The employee is the signed-in user, and the database adds the rest. */
 export type NewRequest = {
-  employeeId: number;
   course: string;
   startsOn: string;
   days: number;
@@ -14,7 +13,6 @@ export type NewRequest = {
 export const maxCourseLength = 120;
 
 export const requestFields = [
-  "employee",
   "course",
   "startsOn",
   "days",
@@ -37,8 +35,6 @@ export function validateRequest(
 ): { errors: RequestErrors; request: NewRequest | null } {
   const read = (name: RequestFieldName) => String(form.get(name) ?? "").trim();
 
-  // The database refuses an ID that is not in the employees table.
-  const employeeId = Number(read("employee"));
   const course = read("course");
   const startsOn = read("startsOn");
   const days = parseNumber(read("days"));
@@ -46,8 +42,6 @@ export function validateRequest(
   const currency = currencies.find((item) => item === form.get("currency"));
 
   const errors: RequestErrors = {};
-  if (!Number.isSafeInteger(employeeId) || employeeId < 1)
-    errors.employee = true;
   if (!course || course.length > maxCourseLength) errors.course = true;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startsOn) || startsOn < today)
     errors.startsOn = true;
@@ -60,7 +54,6 @@ export function validateRequest(
   return {
     errors,
     request: {
-      employeeId,
       course,
       startsOn,
       days,

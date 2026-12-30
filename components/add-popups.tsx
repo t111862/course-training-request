@@ -7,14 +7,15 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { loadDepartments, loadEmployees } from "@/app/actions";
+import { loadDepartments, loadProfile } from "@/app/actions";
 import { DepartmentForm } from "@/components/department-form";
 import { EmployeeForm } from "@/components/employee-form";
 import { FormAlert } from "@/components/form-alert";
 import { Modal } from "@/components/modal";
 import { RequestForm } from "@/components/request-form";
 import type { Course } from "@/data/courses";
-import type { Department, Employee } from "@/data/employees";
+import type { Department } from "@/data/employees";
+import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 
@@ -36,7 +37,7 @@ export function useAddPopups() {
 type Popup =
   | { kind: "department" }
   | { kind: "employee"; departments: Department[] }
-  | { kind: "request"; employees: Employee[]; course?: Course };
+  | { kind: "request"; profile: Profile; course?: Course };
 
 /** The title shows at once, while the form waits for its list. */
 type PopupState = {
@@ -85,8 +86,8 @@ export function AddPopupsProvider({
       }),
     openRequest: (course) =>
       open("request", async () => {
-        const employees = await loadEmployees();
-        return employees && { kind: "request", employees, course };
+        const profile = await loadProfile();
+        return profile && { kind: "request", profile, course };
       }),
   };
 
@@ -118,7 +119,7 @@ export function AddPopupsProvider({
             locale={locale}
             labels={labels.form}
             currencyNames={labels.currencies}
-            employees={content.employees}
+            profile={content.profile}
             course={content.course}
             onClose={() => dialog.current?.close()}
           />

@@ -25,17 +25,6 @@ export function toEmployee(record: EmployeeRecord): Employee {
   };
 }
 
-/** Every saved employee, by ID. */
-export async function listEmployees(): Promise<Employee[]> {
-  const { data, error } = await getSupabase()
-    .from("employees")
-    .select(employeeColumns)
-    .order("emp_id")
-    .overrideTypes<EmployeeRecord[], { merge: false }>();
-  if (error) throw new Error(`Could not load employees: ${error.message}`);
-  return data.map(toEmployee);
-}
-
 /**
  * Returns "taken" when another employee already has the ID, and
  * "unknown-department" when the department is not saved in the database.
@@ -43,7 +32,8 @@ export async function listEmployees(): Promise<Employee[]> {
 export async function insertEmployee(
   employee: NewEmployee,
 ): Promise<Employee | "taken" | "unknown-department"> {
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("employees")
     .insert({
       emp_id: employee.id,

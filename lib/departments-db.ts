@@ -12,7 +12,8 @@ export function toDepartment(record: DepartmentRecord): Department {
 
 /** Every saved department, oldest first. */
 export async function listDepartments(): Promise<Department[]> {
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("departments")
     .select(departmentColumns)
     .order("id")
@@ -25,7 +26,8 @@ export async function listDepartments(): Promise<Department[]> {
 export async function insertDepartment(
   department: Department,
 ): Promise<Department | "taken"> {
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("departments")
     .insert({ name_en: department.en, name_ar: department.ar })
     .select(departmentColumns)

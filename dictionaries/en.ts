@@ -9,7 +9,7 @@ export type Dictionary = {
   siteDescription: string;
   skipToContent: string;
   language: { label: string; en: string; ar: string };
-  nav: { label: string; requested: string; available: string };
+  nav: { label: string; requested: string; available: string; profile: string };
   home: {
     title: string;
     intro: string;
@@ -64,9 +64,6 @@ export type Dictionary = {
   form: {
     title: string;
     intro: string;
-    employee: string;
-    employeePlaceholder: string;
-    employeeHint: string;
     employeeCard: { id: string; name: string; department: string };
     course: string;
     startsOn: string;
@@ -80,11 +77,79 @@ export type Dictionary = {
     cancel: string;
     saveFailed: string;
     errors: {
-      employee: string;
       course: string;
       startsOn: string;
       days: string;
       cost: string;
+    };
+  };
+  account: {
+    name: string;
+    nameHint: string;
+    email: string;
+    password: string;
+    passwordHint: string;
+    department: string;
+    departmentPlaceholder: string;
+    extension: string;
+    extensionHint: string;
+    errors: {
+      name: string;
+      email: string;
+      password: string;
+      newPassword: string;
+      department: string;
+      extension: string;
+      wrong: string;
+      taken: string;
+      unconfirmed: string;
+    };
+  };
+  signIn: {
+    title: string;
+    intro: string;
+    submit: string;
+    submitting: string;
+    failed: string;
+    noAccount: string;
+    signUp: string;
+  };
+  signUp: {
+    title: string;
+    intro: string;
+    loading: string;
+    loadFailed: { title: string; body: string };
+    submit: string;
+    submitting: string;
+    failed: string;
+    hasAccount: string;
+    signIn: string;
+  };
+  profile: {
+    title: string;
+    intro: string;
+    loading: string;
+    loadFailed: { title: string; body: string };
+    logOut: string;
+    loggingOut: string;
+    edit: {
+      open: string;
+      title: string;
+      intro: string;
+      submit: string;
+      submitting: string;
+      cancel: string;
+      failed: string;
+    };
+    remove: {
+      open: string;
+      title: string;
+      intro: string;
+      submit: string;
+      submitting: string;
+      cancel: string;
+      failed: string;
+      wrongPassword: string;
     };
   };
   filters: {
@@ -122,6 +187,7 @@ export const en: Dictionary = {
     label: "Main",
     requested: "Requested",
     available: "Available",
+    profile: "Profile",
   },
   home: {
     title: "Requested courses",
@@ -175,7 +241,7 @@ export const en: Dictionary = {
   },
   employeeForm: {
     title: "New employee",
-    intro: "Save an employee so you can request courses for them.",
+    intro: "Save an employee's ID, name and department.",
     id: "Employee ID",
     idHint: "Up to 6 digits. Never use a civil ID.",
     name: "Name",
@@ -185,7 +251,7 @@ export const en: Dictionary = {
     departmentHint: "Not listed? Save it first from Add, then Add department.",
     submit: "Save employee",
     submitting: "Saving…",
-    saved: "Employee saved. You can now request courses for them:",
+    saved: "Employee saved:",
     saveFailed:
       "The employee was not saved. Check your connection and save again.",
     errors: {
@@ -198,9 +264,6 @@ export const en: Dictionary = {
   form: {
     title: "New course request",
     intro: "Fill in the training details and send them to your manager.",
-    employee: "Employee",
-    employeePlaceholder: "Choose an employee",
-    employeeHint: "Only saved employees are listed.",
     employeeCard: { id: "ID", name: "Name", department: "Department" },
     course: "Course name",
     startsOn: "Start date",
@@ -221,11 +284,88 @@ export const en: Dictionary = {
     saveFailed:
       "The request was not saved. Check your connection and submit again.",
     errors: {
-      employee: "Choose an employee.",
       course: "Enter the course name.",
       startsOn: "Choose today or a later date.",
       days: "Enter a whole number from 1 to 365.",
       cost: "Enter an amount from 0 to 99,999.",
+    },
+  },
+  account: {
+    name: "Name",
+    nameHint: "Use a made-up name.",
+    email: "Email",
+    password: "Password",
+    passwordHint: "At least 8 characters.",
+    department: "Department",
+    departmentPlaceholder: "Choose a department",
+    extension: "Extension",
+    extensionHint: "4 to 6 digits.",
+    errors: {
+      name: "Enter your name.",
+      email: "Enter a valid email, such as name@company.com.",
+      password: "Enter your password.",
+      newPassword: "Choose a stronger password of 8 to 72 characters.",
+      department: "Choose a department.",
+      extension: "Enter 4 to 6 digits, and only digits.",
+      wrong: "The email or the password is not correct.",
+      taken: "An account already uses this email. Sign in instead.",
+      unconfirmed:
+        "Your account was created, but its email is not confirmed yet. Open the link in the email, then sign in.",
+    },
+  },
+  signIn: {
+    title: "Sign in",
+    intro: "Use your email and password to open your training requests.",
+    submit: "Sign in",
+    submitting: "Signing in…",
+    failed: "You could not be signed in. Wait a moment and try again.",
+    noAccount: "No account yet?",
+    signUp: "Sign up",
+  },
+  signUp: {
+    title: "Sign up",
+    intro: "Create your account. You use the email and password to sign in.",
+    loading: "Loading the form…",
+    loadFailed: {
+      title: "The form could not be loaded",
+      body: "Reload the page to try again.",
+    },
+    submit: "Create account",
+    submitting: "Creating account…",
+    failed: "Your account was not created. Wait a moment and try again.",
+    hasAccount: "Already have an account?",
+    signIn: "Sign in",
+  },
+  profile: {
+    title: "Profile",
+    intro: "Your name and department appear on the courses you request.",
+    loading: "Loading your profile…",
+    loadFailed: {
+      title: "Your profile could not be loaded",
+      body: "Reload the page, or log out and sign in again.",
+    },
+    logOut: "Log out",
+    loggingOut: "Logging out…",
+    edit: {
+      open: "Edit profile",
+      title: "Edit profile",
+      intro: "Your earlier requests show the new name and department too.",
+      submit: "Save changes",
+      submitting: "Saving…",
+      cancel: "Cancel",
+      failed:
+        "Your changes were not saved. Check your connection and save again.",
+    },
+    remove: {
+      open: "Delete account",
+      title: "Delete your account?",
+      intro:
+        "This cannot be undone. Courses you requested stay in the list with your name and department.",
+      submit: "Delete account",
+      submitting: "Deleting…",
+      cancel: "Keep account",
+      failed: "Your account was not deleted. Wait a moment and try again.",
+      wrongPassword: "Enter your current password.",
     },
   },
   filters: {

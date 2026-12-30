@@ -15,7 +15,8 @@ type CourseRecord = {
 
 /** Courses that start on or after the given date, soonest first. */
 export async function listCourses(from: string): Promise<Course[]> {
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("courses")
     .select()
     .gte("starts_on", from)

@@ -43,7 +43,8 @@ function toRequest(record: RequestRecord): TrainingRequest {
 
 /** All requests, newest first. */
 export async function listRequests(): Promise<TrainingRequest[]> {
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("training_requests")
     .select(requestColumns)
     .order("id", { ascending: false })
@@ -54,15 +55,17 @@ export async function listRequests(): Promise<TrainingRequest[]> {
 
 /**
  * The database fills in the number, the pending status and the submitted date.
- * Returns "unknown-employee" when the employee is not saved in the database.
+ * It refuses a request for anyone but the signed-in user.
  */
 export async function insertRequest(
   request: NewRequest,
-): Promise<TrainingRequest | "unknown-employee"> {
-  const { data, error } = await getSupabase()
+  employeeId: number,
+): Promise<TrainingRequest> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("training_requests")
     .insert({
-      employee_number: request.employeeId,
+      employee_number: employeeId,
       course: request.course,
       starts_on: request.startsOn,
       days: request.days,
@@ -71,8 +74,6 @@ export async function insertRequest(
     })
     .select(requestColumns)
     .single<RequestRecord>();
-  // 23503: the employee must exist in the employees table.
-  if (error?.code === "23503") return "unknown-employee";
   if (error) throw new Error(`Could not save the request: ${error.message}`);
   return toRequest(data);
 }

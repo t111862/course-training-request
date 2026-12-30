@@ -2,9 +2,11 @@
 
 import { refresh } from "next/cache";
 import type { Department, Employee } from "@/data/employees";
+import type { Profile } from "@/data/profile";
 import type { TrainingRequest } from "@/data/requests";
 import { insertDepartment, listDepartments } from "@/lib/departments-db";
-import { insertEmployee, listEmployees } from "@/lib/employees-db";
+import { insertEmployee } from "@/lib/employees-db";
+import { getProfile } from "@/lib/profiles-db";
 import { insertRequest } from "@/lib/requests-db";
 import {
   validateDepartment,
@@ -32,7 +34,7 @@ export type CreateDepartmentResult =
   | { status: "invalid"; errors: DepartmentErrors }
   | { status: "failed" };
 
-// There is no sign-in yet, so anyone who can open the app can add a request.
+// The request always belongs to the signed-in user. The database checks this too.
 export async function createRequest(
   form: FormData,
 ): Promise<CreateRequestResult> {
@@ -41,10 +43,9 @@ export async function createRequest(
   if (!request) return { status: "invalid", errors };
 
   try {
-    const saved = await insertRequest(request);
-    if (saved === "unknown-employee") {
-      return { status: "invalid", errors: { employee: true } };
-    }
+    const profile = await getProfile();
+    if (!profile) return { status: "failed" };
+    const saved = await insertRequest(request, profile.employeeId);
     refresh();
     return { status: "saved", request: saved };
   } catch (error) {
@@ -53,7 +54,7 @@ export async function createRequest(
   }
 }
 
-// The same goes for employees and departments, until sign-in is added.
+// Any signed-in user can add employees and departments.
 export async function createEmployee(
   form: FormData,
 ): Promise<CreateEmployeeResult> {
@@ -75,10 +76,10 @@ export async function createEmployee(
   }
 }
 
-/** The employees offered in the request popup. Null when they cannot be loaded. */
-export async function loadEmployees(): Promise<Employee[] | null> {
+/** The user shown in the request popup. Null when the profile cannot be loaded. */
+export async function loadProfile(): Promise<Profile | null> {
   try {
-    return await listEmployees();
+    return await getProfile();
   } catch (error) {
     console.error(error);
     return null;

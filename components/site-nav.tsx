@@ -14,6 +14,7 @@ export function SiteNav({ locale, labels, addLabels }: SiteNavProps) {
   const pages = [
     { href: `/${locale}`, label: labels.requested },
     { href: `/${locale}/available`, label: labels.available },
+    { href: `/${locale}/profile`, label: labels.profile },
   ];
 
   return (
@@ -26,7 +27,7 @@ export function SiteNav({ locale, labels, addLabels }: SiteNavProps) {
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 font-medium text-muted hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand max-md:flex-1"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 font-medium text-muted max-sm:px-1.5 max-sm:text-sm hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand max-md:flex-1"
         >
           {label}
         </Link>

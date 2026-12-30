@@ -12,10 +12,9 @@ import { DayInfoCard } from "@/components/day-info-card";
 import { EmployeeCard } from "@/components/employee-card";
 import { FormAlert } from "@/components/form-alert";
 import { PriceField } from "@/components/price-field";
-import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
 import type { Course } from "@/data/courses";
-import type { Employee } from "@/data/employees";
+import type { Profile } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import { primaryButton, secondaryButton } from "@/lib/button-styles";
 import type { Locale } from "@/lib/i18n";
@@ -35,8 +34,8 @@ type RequestFormProps = {
   locale: Locale;
   labels: Dictionary["form"];
   currencyNames: Dictionary["currencies"];
-  /** Only employees who are saved in the database. */
-  employees: Employee[];
+  /** The signed-in user, who the request is for. */
+  profile: Profile;
   /** Fills in the form when it is opened from the Available page. */
   course?: Course;
   onClose: () => void;
@@ -46,13 +45,12 @@ export function RequestForm({
   locale,
   labels,
   currencyNames,
-  employees,
+  profile,
   course,
   onClose,
 }: RequestFormProps) {
   const router = useRouter();
   const [errors, setErrors] = useState<RequestErrors>({});
-  const [employeeId, setEmployeeId] = useState("");
   const [startsOn, setStartsOn] = useState(course?.startsOn ?? "");
   const [saveFailed, setSaveFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
@@ -63,8 +61,6 @@ export function RequestForm({
     getToday,
     () => undefined,
   );
-
-  const employee = employees.find((item) => String(item.id) === employeeId);
 
   const errorFor = (name: RequestFieldName) =>
     errors[name] ? labels.errors[name] : undefined;
@@ -116,25 +112,15 @@ export function RequestForm({
       className="grid gap-5 sm:grid-cols-2"
     >
       <div className="sm:col-span-2">
-        <SelectField
-          name="employee"
-          label={labels.employee}
-          placeholder={labels.employeePlaceholder}
-          options={employees.map((item) => ({
-            value: String(item.id),
-            label: `${item.id} – ${item.name[locale]}`,
-          }))}
-          hint={labels.employeeHint}
-          error={errorFor("employee")}
-          onChange={(event) => setEmployeeId(event.target.value)}
+        <EmployeeCard
+          employee={{
+            id: profile.employeeId,
+            name: profile.displayName,
+            department: profile.department,
+          }}
+          locale={locale}
+          labels={labels.employeeCard}
         />
-        {employee && (
-          <EmployeeCard
-            employee={employee}
-            locale={locale}
-            labels={labels.employeeCard}
-          />
-        )}
       </div>
       <div className="sm:col-span-2">
         <TextField

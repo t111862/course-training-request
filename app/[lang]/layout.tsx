@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
-import { AddPopupsProvider } from "@/components/add-popups";
-import { SiteHeader } from "@/components/site-header";
 import { getDictionary } from "@/lib/get-dictionary";
 import { directions, hasLocale, locales } from "@/lib/i18n";
 import "../globals.css";
@@ -37,7 +35,6 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dictionary = getDictionary(lang);
-  const { add, departmentForm, employeeForm, form, currencies } = dictionary;
 
   return (
     <html lang={lang} dir={directions[lang]} className={`${plex.variable} has-[dialog[open]]:overflow-hidden`}>
@@ -48,18 +45,7 @@ export default async function RootLayout({
         >
           {dictionary.skipToContent}
         </a>
-        <AddPopupsProvider
-          locale={lang}
-          labels={{ add, departmentForm, employeeForm, form, currencies }}
-        >
-          <SiteHeader locale={lang} dictionary={dictionary} />
-          <main
-            id="content"
-            className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12"
-          >
-            {children}
-          </main>
-        </AddPopupsProvider>
+        {children}
       </body>
     </html>
   );

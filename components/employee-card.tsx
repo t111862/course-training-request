@@ -8,7 +8,7 @@ type EmployeeCardProps = {
   labels: Dictionary["form"]["employeeCard"];
 };
 
-/** ID, name and department of the chosen employee, from the database. */
+/** ID, name and department of the employee the request is for. */
 export function EmployeeCard({ employee, locale, labels }: EmployeeCardProps) {
   const items = [
     { label: labels.id, value: employee.id },
@@ -18,8 +18,7 @@ export function EmployeeCard({ employee, locale, labels }: EmployeeCardProps) {
 
   return (
     <dl
-      aria-live="polite"
-      className="mt-2 grid gap-x-4 gap-y-2 rounded-lg bg-brand-soft px-4 py-3 sm:grid-cols-[1fr_2fr_2fr]"
+      className="grid gap-x-4 gap-y-2 rounded-lg bg-brand-soft px-4 py-3 sm:grid-cols-[1fr_2fr_2fr]"
     >
       {items.map(({ label, value }) => (
         <div key={label} className="min-w-0">
