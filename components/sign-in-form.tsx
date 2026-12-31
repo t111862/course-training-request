@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { signIn } from "@/app/account-actions";
 import { FormAlert } from "@/components/form-alert";
+import { PasskeyForm } from "@/components/passkey-form";
 import { SubmitButton } from "@/components/submit-button";
 import { TextField } from "@/components/text-field";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
-import { openPage } from "@/lib/open-page";
 import { useSaveForm } from "@/lib/use-save-form";
 import { signInFields, validateSignIn } from "@/lib/validate-account";
 
@@ -14,18 +15,26 @@ type SignInFormProps = {
   locale: Locale;
   labels: Dictionary["signIn"];
   account: Dictionary["account"];
+  passkey: Dictionary["passkey"];
 };
 
-export function SignInForm({ locale, labels, account }: SignInFormProps) {
+export function SignInForm({
+  locale,
+  labels,
+  account,
+  passkey,
+}: SignInFormProps) {
+  const [needsPasskey, setNeedsPasskey] = useState(false);
   const { errors, saveFailed, isSaving, handleSubmit } = useSaveForm({
     fields: signInFields,
     validate: (form) => validateSignIn(form).errors,
     save: signIn,
-    onSaved: () => openPage(`/${locale}`),
+    onSaved: () => setNeedsPasskey(true),
   });
 
   // `post` keeps the password out of the address if the script has not loaded yet.
   return (
+    <>
     <form
       method="post"
       noValidate
@@ -57,5 +66,7 @@ export function SignInForm({ locale, labels, account }: SignInFormProps) {
         savingLabel={labels.submitting}
       />
     </form>
+    {needsPasskey && <PasskeyForm locale={locale} labels={passkey} />}
+    </>
   );
 }

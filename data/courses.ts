@@ -1,30 +1,33 @@
-import type { Department, Employee } from "@/data/employees";
-import type { Currency, RequestStatus } from "@/data/requests";
+import type { Department } from "@/data/employees";
 import type { Locale } from "@/lib/i18n";
 
+/** Who sees a course. */
+export const audiences = ["everyone", "supervisors", "department"] as const;
+
+export type Audience = (typeof audiences)[number];
+
+export type CourseAudience = {
+  audience: Audience;
+  /** Only for the audience `department`. */
+  departmentId: number | null;
+};
+
+/** What the course form sends. */
 export type CourseDetails = {
-  title: Record<Locale, string>;
+  name: string;
   startsOn: string;
   days: number;
-  cost: number;
-  currency: Currency;
+  link: string;
+  /** In KWD. Null when it is not known. */
+  cost: number | null;
 };
 
-/** A course on the Available page, from the Supabase table `courses`. */
-export type Course = CourseDetails & {
-  id: number;
-  /** Null when everyone can see the course. */
-  department: Department | null;
-};
-
-/** A new course or an edit that a supervisor sent, from the table `course_changes`. */
-export type CourseChange = CourseDetails & {
-  id: number;
-  isNew: boolean;
-  /** The course as it is now. Null for a new course. */
-  current: CourseDetails | null;
-  sender: Employee;
-  department: Department;
-  submittedOn: string;
-  status: RequestStatus;
-};
+/** A course on the Courses page, from the Supabase table `courses`. */
+export type Course = Omit<CourseDetails, "name" | "link"> &
+  CourseAudience & {
+    id: number;
+    /** The same in both languages unless the course was saved with two names. */
+    title: Record<Locale, string>;
+    link: string | null;
+    department: Department | null;
+  };

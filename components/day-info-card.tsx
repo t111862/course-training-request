@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 type DayInfoCardProps = {
   date: string;
   locale: Locale;
-  labels: Dictionary["form"]["dayInfo"];
+  labels: Dictionary["courseForm"]["dayInfo"];
 };
 
 /** Hijri date, Dhuhr and Asr times for the chosen date. */

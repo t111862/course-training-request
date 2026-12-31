@@ -78,3 +78,45 @@ export function formatKilobytes(bytes: number, unit: string, locale: Locale) {
 export function formatList(items: string[], locale: Locale) {
   return new Intl.ListFormat(intlLocales[locale]).format(items);
 }
+
+/** The first and the last day, such as "14 – 18 Feb 2027". */
+export function formatPeriod(startsOn: string, endsOn: string, locale: Locale) {
+  return (
+    new Intl.DateTimeFormat(intlLocales[locale], {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+      .formatRange(new Date(startsOn), new Date(endsOn))
+      // The server and the browser use different thin spaces around the dash.
+      .replace(/[\u2009\u202f\u00a0]/g, " ")
+  );
+}
+
+export function formatWeekday(
+  isoDate: string,
+  locale: Locale,
+  weekday: "long" | "short" | "narrow" = "long",
+) {
+  return formatDatePart(isoDate, locale, { weekday });
+}
+
+/** Takes a YYYY-MM month. */
+export function formatMonthYear(month: string, locale: Locale) {
+  return formatDatePart(`${month}-01`, locale, {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Prices are in KWD. Null when the price is not known. */
+export function formatPrice(
+  cost: number | null,
+  labels: { currency: string; unknown: string },
+  locale: Locale,
+) {
+  return cost === null
+    ? labels.unknown
+    : `${formatNumber(cost, locale)} ${labels.currency}`;
+}

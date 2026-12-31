@@ -21,6 +21,7 @@ const labels = [
   { en: "Employee", ar: "موظف" },
   { en: "Supervisor", ar: "مشرف" },
   { en: "Manager", ar: "مدير" },
+  { en: "Admin", ar: "مسؤول النظام" },
 ];
 
 /** Made-up labels such as "Employee 118" are translated. Other names stay as typed. */

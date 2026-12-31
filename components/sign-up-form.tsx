@@ -2,12 +2,8 @@
 
 import { signUp } from "@/app/account-actions";
 import { FormAlert } from "@/components/form-alert";
-import {
-  DepartmentAndExtensionFields,
-  NameField,
-} from "@/components/profile-fields";
+import { NewAccountFields } from "@/components/new-account-fields";
 import { SubmitButton } from "@/components/submit-button";
-import { TextField } from "@/components/text-field";
 import type { Department } from "@/data/employees";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
@@ -42,29 +38,7 @@ export function SignUpForm({
       onSubmit={handleSubmit}
       className="mt-8 grid gap-5 rounded-xl border border-line bg-surface p-4 sm:p-6"
     >
-      <NameField labels={account} errors={errors} />
-      <TextField
-        name="email"
-        type="email"
-        dir="ltr"
-        autoComplete="email"
-        label={account.email}
-        error={
-          errors.taken
-            ? account.errors.taken
-            : errors.email && account.errors.email
-        }
-      />
-      <TextField
-        name="password"
-        type="password"
-        dir="ltr"
-        autoComplete="new-password"
-        label={account.password}
-        hint={account.passwordHint}
-        error={errors.password && account.errors.newPassword}
-      />
-      <DepartmentAndExtensionFields
+      <NewAccountFields
         locale={locale}
         labels={account}
         errors={errors}

@@ -1,4 +1,5 @@
 import { RequestRow, requestColumns } from "@/components/request-row";
+import type { SavedDepartment } from "@/data/employees";
 import type { TrainingRequest } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
@@ -7,9 +8,15 @@ type RequestListProps = {
   requests: TrainingRequest[];
   locale: Locale;
   dictionary: Dictionary;
+  departments: SavedDepartment[];
 };
 
-export function RequestList({ requests, locale, dictionary }: RequestListProps) {
+export function RequestList({
+  requests,
+  locale,
+  dictionary,
+  departments,
+}: RequestListProps) {
   const { fields } = dictionary;
 
   return (
@@ -34,6 +41,7 @@ export function RequestList({ requests, locale, dictionary }: RequestListProps) 
             request={request}
             locale={locale}
             dictionary={dictionary}
+            departments={departments}
           />
         ))}
       </ul>

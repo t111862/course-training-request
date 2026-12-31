@@ -2,53 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AddMenu } from "@/components/add-menu";
+import { pagePath, pagesOf } from "@/data/navigation";
 import type { Role } from "@/data/profile";
 import type { Dictionary } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 
 type SiteNavProps = {
   locale: Locale;
+  role: Role;
   labels: Dictionary["nav"];
-  addLabels: Dictionary["add"];
-  /** Unknown while the page loads. The links for everyone show at once. */
-  role?: Role;
 };
 
-/** Links to the pages of the user's role, and the Add menu. On small screens they get rows of their own. */
-export function SiteNav({ locale, labels, addLabels, role }: SiteNavProps) {
+/** The pages of the dashboard. On small screens the row can be moved sideways. */
+export function SiteNav({ locale, role, labels }: SiteNavProps) {
   const pathname = usePathname();
-  const isEditor = role === "supervisor" || role === "manager";
-  const pages = [
-    { href: `/${locale}`, label: labels.requested },
-    { href: `/${locale}/available`, label: labels.available },
-    ...(isEditor
-      ? [{ href: `/${locale}/approvals`, label: labels.approvals }]
-      : []),
-    ...(role === "manager"
-      ? [
-          { href: `/${locale}/departments`, label: labels.departments },
-          { href: `/${locale}/settings`, label: labels.settings },
-        ]
-      : []),
-  ];
 
   return (
     <nav
       aria-label={labels.label}
-      className="flex gap-1 max-lg:order-last max-sm:flex-wrap max-sm:gap-x-0 max-lg:w-full lg:me-auto"
+      className="flex min-w-0 gap-1 max-xl:order-last max-xl:w-full max-xl:overflow-x-auto"
     >
-      {pages.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={pathname === href ? "page" : undefined}
-          className="inline-flex min-h-11 max-sm:min-h-9 items-center justify-center rounded-lg px-3 font-medium text-muted max-sm:px-1 max-sm:text-sm hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand max-lg:flex-1"
-        >
-          {label}
-        </Link>
-      ))}
-      {isEditor && <AddMenu labels={addLabels} role={role} />}
+      {pagesOf[role].map((page) => {
+        const href = pagePath(locale, role, page);
+        return (
+          <Link
+            key={page}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 font-medium whitespace-nowrap text-muted -outline-offset-2 hover:text-ink aria-[current]:bg-brand-soft aria-[current]:text-brand"
+          >
+            {labels[page]}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -58,7 +58,7 @@ export async function translateCourse(
     const translated = await fetchTranslation(request.course, language, locale);
     // Names such as "ICDL" can come back unchanged.
     if (translated === request.course) return request;
-    return { ...request, translatedCourse: translated };
+    return { ...request, translatedCourse: translated, isMachineTranslated: true };
   } catch (error) {
     // The list still works: it shows the name as it was typed.
     console.error(error);

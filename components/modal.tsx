@@ -6,8 +6,9 @@ type ModalProps = {
   ref: RefObject<HTMLDialogElement | null>;
   title: string;
   intro: string;
-  closeLabel: string;
-  onClose: () => void;
+  closeLabel?: string;
+  /** Without it, the popup stays until one of its own buttons is chosen. */
+  onClose?: () => void;
   children: ReactNode;
 };
 
@@ -31,7 +32,14 @@ export function Modal({
       ref={ref}
       aria-labelledby={id}
       onClose={onClose}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-surface p-4 text-ink backdrop:bg-ink/50 sm:p-6"
+      onCancel={(event) => {
+        if (!onClose) event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        // Some browsers close on the second Escape without asking.
+        if (!onClose && event.key === "Escape") event.preventDefault();
+      }}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-surface p-4 text-ink backdrop:bg-black/60 sm:p-6"
     >
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -40,7 +48,7 @@ export function Modal({
           </h2>
           <p className="mt-1 text-muted">{intro}</p>
         </div>
-        <button
+        {onClose && (<button
           type="button"
           aria-label={closeLabel}
           onClick={() => ref.current?.close()}
@@ -53,7 +61,7 @@ export function Modal({
           >
             <path d="M4 4l12 12M16 4L4 16" />
           </svg>
-        </button>
+        </button>)}
       </div>
       {children}
     </dialog>

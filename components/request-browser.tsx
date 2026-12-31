@@ -5,9 +5,15 @@ import { EmptyState } from "@/components/empty-state";
 import { RequestList } from "@/components/request-list";
 import { SearchField } from "@/components/search-field";
 import { StatusFilter } from "@/components/status-filter";
+import type { SavedDepartment } from "@/data/employees";
 import type { TrainingRequest } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
-import { searchRequests, type StatusFilterValue } from "@/lib/filter-requests";
+import { primaryButton } from "@/lib/button-styles";
+import {
+  filterByStatus,
+  searchRequests,
+  type StatusFilterValue,
+} from "@/lib/filter-requests";
 import { formatCount } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 
@@ -15,19 +21,24 @@ type RequestBrowserProps = {
   requests: TrainingRequest[];
   locale: Locale;
   dictionary: Dictionary;
+  departments: SavedDepartment[];
+  /** Supervisors, the manager and the admins have decisions to make. */
+  canDecide: boolean;
 };
 
 export function RequestBrowser({
   requests,
   locale,
   dictionary,
+  departments,
+  canDecide,
 }: RequestBrowserProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilterValue>("all");
 
   const found = searchRequests(requests, query, locale);
-  const visible =
-    status === "all" ? found : found.filter((item) => item.status === status);
+  const visible = filterByStatus(found, status);
+  const waiting = filterByStatus(requests, "mine").length;
 
   function clearFilters() {
     setQuery("");
@@ -35,7 +46,25 @@ export function RequestBrowser({
   }
 
   return (
-    <section className="mt-8">
+    <section className="mt-6">
+      {canDecide && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:px-5">
+          <p className="font-medium">
+            {waiting > 0
+              ? formatCount(waiting, dictionary.waiting, locale)
+              : dictionary.requests.duty.none}
+          </p>
+          {waiting > 0 && status !== "mine" && (
+            <button
+              type="button"
+              onClick={() => setStatus("mine")}
+              className={primaryButton}
+            >
+              {dictionary.requests.duty.open}
+            </button>
+          )}
+        </div>
+      )}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <StatusFilter
           value={status}
@@ -43,6 +72,7 @@ export function RequestBrowser({
           requests={found}
           locale={locale}
           dictionary={dictionary}
+          canDecide={canDecide}
         />
         <SearchField
           value={query}
@@ -57,7 +87,12 @@ export function RequestBrowser({
       </p>
 
       {visible.length > 0 ? (
-        <RequestList requests={visible} locale={locale} dictionary={dictionary} />
+        <RequestList
+          requests={visible}
+          locale={locale}
+          dictionary={dictionary}
+          departments={departments}
+        />
       ) : (
         <EmptyState labels={dictionary.empty} onClear={clearFilters} />
       )}

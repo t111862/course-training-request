@@ -1,60 +1,68 @@
-"use client";
-
-import { useState, useTransition } from "react";
+import { DecisionForm } from "@/components/decision-form";
+import { Popup } from "@/components/popup";
+import type { SavedDepartment } from "@/data/employees";
+import type { TrainingRequest } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
 import { dangerButton, primaryButton } from "@/lib/button-styles";
-import type { ActionResult } from "@/lib/save-result";
+import type { Locale } from "@/lib/i18n";
 
 type DecisionButtonsProps = {
-  /** Tells screen readers what the buttons are about. */
-  subject: string;
-  labels: Dictionary["decision"];
-  decide: (approve: boolean) => Promise<ActionResult>;
+  request: TrainingRequest;
+  step: "supervisor" | "manager";
+  departments: SavedDepartment[];
+  locale: Locale;
+  dictionary: Dictionary;
 };
 
-/** Approve and Reject. The list reloads after the decision. */
+/** Approve and Decline. Each opens a popup for the note. */
 export function DecisionButtons({
-  subject,
-  labels,
-  decide,
+  request,
+  step,
+  departments,
+  locale,
+  dictionary,
 }: DecisionButtonsProps) {
-  const [isSaving, startSaving] = useTransition();
-  const [hasFailed, setHasFailed] = useState(false);
-
-  function choose(approve: boolean) {
-    if (isSaving) return;
-    setHasFailed(false);
-    startSaving(async () => {
-      // The server may not be reached.
-      const result = await decide(approve).catch(() => "failed" as const);
-      if (result !== "done") setHasFailed(true);
-    });
-  }
-
+  const labels = dictionary.requests.decide;
   const choices = [
-    { label: labels.approve, approve: true, style: primaryButton },
-    { label: labels.reject, approve: false, style: dangerButton },
+    {
+      approve: true,
+      label: labels.approve[step],
+      className: primaryButton,
+      intro:
+        step === "manager" && request.isSuggestion
+          ? labels.intro.suggestion
+          : labels.intro[step],
+    },
+    {
+      approve: false,
+      label: labels.reject,
+      className: dangerButton,
+      intro: labels.intro.reject,
+    },
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {choices.map(({ label, approve, style }) => (
-        <button
+    <div className="flex flex-wrap gap-3">
+      {choices.map(({ approve, label, className, intro }) => (
+        <Popup
           key={label}
-          type="button"
-          aria-label={`${label}: ${subject}`}
-          aria-disabled={isSaving}
-          onClick={() => choose(approve)}
-          className={`${style} aria-disabled:cursor-wait aria-disabled:opacity-70 max-sm:flex-1`}
+          label={label}
+          ariaLabel={`${label}: ${request.id}`}
+          className={`${className} max-sm:flex-1`}
+          title={`${label}: ${request.translatedCourse ?? request.course}`}
+          intro={intro}
+          closeLabel={dictionary.common.close}
         >
-          {label}
-        </button>
+          <DecisionForm
+            request={request}
+            step={step}
+            approve={approve}
+            departments={departments}
+            locale={locale}
+            dictionary={dictionary}
+          />
+        </Popup>
       ))}
-      {hasFailed && (
-        <p role="alert" className="text-sm text-rejected">
-          {labels.failed}
-        </p>
-      )}
     </div>
   );
 }

@@ -1,7 +1,18 @@
 import type { RequestStatus, TrainingRequest } from "@/data/requests";
 import type { Locale } from "@/lib/i18n";
 
-export type StatusFilterValue = RequestStatus | "all";
+/** `mine` are the requests that wait for the user's decision. */
+export type StatusFilterValue = RequestStatus | "all" | "mine";
+
+export function filterByStatus(
+  requests: TrainingRequest[],
+  filter: StatusFilterValue,
+) {
+  if (filter === "all") return requests;
+  return requests.filter((request) =>
+    filter === "mine" ? request.decision !== null : request.status === filter,
+  );
+}
 
 /** Ignores case, Arabic diacritics and common Arabic spelling variants. */
 function normalize(text: string) {

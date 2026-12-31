@@ -37,7 +37,13 @@ export default async function RootLayout({
   const dictionary = getDictionary(lang);
 
   return (
-    <html lang={lang} dir={directions[lang]} className={`${plex.variable} scroll-pt-60 lg:scroll-pt-40 has-[dialog[open]]:overflow-hidden`}>
+    <html
+      lang={lang}
+      dir={directions[lang]}
+      // The dashboard's script sets the colours before React starts.
+      suppressHydrationWarning
+      className={`${plex.variable} scroll-pt-60 has-[dialog[open]]:overflow-hidden xl:scroll-pt-40`}
+    >
       <body className="min-h-dvh font-sans antialiased">
         <a
           href="#content"

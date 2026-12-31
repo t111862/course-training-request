@@ -1,30 +1,33 @@
 "use server";
 
-import { refresh } from "next/cache";
 import type { AttachmentType } from "@/data/attachments";
 import type { Department, Employee } from "@/data/employees";
-import type { Profile } from "@/data/profile";
-import type { TrainingRequest } from "@/data/requests";
 import {
   listAttachmentTypes,
   removeFiles,
   saveAttachmentTypes,
   uploadFiles,
+  type UploadedFile,
 } from "@/lib/attachments-db";
-import {
-  insertCourseChange,
-  setChangeStatus,
-} from "@/lib/course-changes-db";
-import { removeCourse, saveCourseDetails } from "@/lib/courses-db";
-import {
-  listDepartments,
-  removeDepartment,
-  saveDepartment,
-} from "@/lib/departments-db";
+import { removeCourse, saveCourse } from "@/lib/courses-db";
+import { removeDepartment, saveDepartment } from "@/lib/departments-db";
 import { insertEmployee } from "@/lib/employees-db";
+import { defaultLocale, hasLocale } from "@/lib/i18n";
+import { markAllRead } from "@/lib/notifications-db";
 import { getProfile } from "@/lib/profiles-db";
-import { insertRequest, setRequestStatus } from "@/lib/requests-db";
-import type { ActionResult, SaveResult } from "@/lib/save-result";
+import {
+  insertRequests,
+  insertSuggestion,
+  saveDecision,
+  type RequestItem,
+} from "@/lib/requests-db";
+import { runAction, runSave } from "@/lib/run-action";
+import type {
+  ActionResult,
+  DepartmentRemoval,
+  SaveResult,
+} from "@/lib/save-result";
+import { hasErrors } from "@/lib/validate-account";
 import {
   hasContentOf,
   readExtension,
@@ -33,22 +36,22 @@ import {
   type AttachmentSettingErrors,
   type FileError,
 } from "@/lib/validate-attachments";
-import { validateCourse, type CourseErrors } from "@/lib/validate-course";
+import { maxNoteLength } from "@/data/requests";
+import {
+  readNote,
+  validateAudience,
+  validateCourse,
+  type CourseErrors,
+} from "@/lib/validate-course";
 import {
   validateDepartment,
   type DepartmentErrors,
 } from "@/lib/validate-department";
 import { validateEmployee, type EmployeeErrors } from "@/lib/validate-employee";
-import {
-  getToday,
-  validateRequest,
-  type RequestErrors,
-} from "@/lib/validate-request";
+import { refresh } from "next/cache";
 
-export type CreateRequestResult =
-  | { status: "saved"; request: TrainingRequest }
-  | { status: "invalid"; errors: RequestErrors; fileError?: FileError }
-  | { status: "failed" };
+// Every form is checked again here, because the checks in the browser can be skipped.
+// Who may do what is checked by the database.
 
 export type CreateEmployeeResult =
   | { status: "saved"; employee: Employee }
@@ -60,44 +63,16 @@ export type SaveDepartmentResult =
   | { status: "invalid"; errors: DepartmentErrors }
   | { status: "failed" };
 
-// The request always belongs to the signed-in user. The database checks this too.
-export async function createRequest(
-  form: FormData,
-): Promise<CreateRequestResult> {
-  // Checked again here, because the checks in the browser can be skipped.
-  const { errors, request } = validateRequest(form, getToday());
-  if (!request) return { status: "invalid", errors };
-
-  const files = form
-    .getAll("files")
-    .filter((item): item is File => item instanceof File);
-  try {
-    const [profile, fileError] = await Promise.all([
-      getProfile(),
-      checkFiles(files),
-    ]);
-    if (fileError) return { status: "invalid", errors, fileError };
-    if (!profile) return { status: "failed" };
-
-    const uploaded = await uploadFiles(files, profile.employeeId);
-    try {
-      const saved = await insertRequest(request, uploaded, profile);
-      refresh();
-      return { status: "saved", request: saved };
-    } catch (error) {
-      await removeFiles(uploaded);
-      throw error;
-    }
-  } catch (error) {
-    console.error(error);
-    return { status: "failed" };
-  }
-}
+const readFiles = (form: FormData, name: string) =>
+  form.getAll(name).filter((item): item is File => item instanceof File);
 
 /** Uses the settings of this moment. The manager may have just changed them. */
-async function checkFiles(files: File[]): Promise<FileError | undefined> {
+async function checkFiles(
+  files: File[],
+  types: AttachmentType[],
+): Promise<FileError | undefined> {
   if (files.length === 0) return;
-  const error = validateFiles(files, await listAttachmentTypes());
+  const error = validateFiles(files, types);
   if (error) return error;
   for (const file of files) {
     const extension = readExtension(file.name);
@@ -106,63 +81,108 @@ async function checkFiles(files: File[]): Promise<FileError | undefined> {
   }
 }
 
-/** The file types offered in the request popup. Null when they cannot be loaded. */
-export async function loadAttachmentTypes(): Promise<AttachmentType[] | null> {
+/** Uploads the files of each request, saves them all, or cleans up. */
+async function saveWithFiles(
+  groups: File[][],
+  save: (uploaded: UploadedFile[][]) => Promise<void>,
+) {
+  const profile = await getProfile();
+  if (!profile) throw new Error("Could not save: signed out");
+  const uploaded: UploadedFile[][] = [];
   try {
-    return (await listAttachmentTypes()).filter((type) => type.isEnabled);
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
-/** Managers only. The database checks the role. */
-export async function submitAttachmentTypes(
-  form: FormData,
-): Promise<SaveResult<AttachmentSettingErrors>> {
-  const { errors, types } = validateAttachmentTypes(form);
-  if (Object.keys(errors).length > 0) return { status: "invalid", errors };
-
-  try {
-    await saveAttachmentTypes(types);
-    refresh();
-    return { status: "saved" };
-  } catch (error) {
-    console.error(error);
-    return { status: "failed" };
-  }
-}
-
-// Only managers can add employees and departments. The database checks the role.
-export async function createEmployee(
-  form: FormData,
-): Promise<CreateEmployeeResult> {
-  const { errors, employee } = validateEmployee(form);
-  if (!employee) return { status: "invalid", errors };
-
-  try {
-    const saved = await insertEmployee(employee);
-    if (saved === "taken") {
-      return { status: "invalid", errors: { idTaken: true } };
+    for (const files of groups) {
+      uploaded.push(await uploadFiles(files, profile.employeeId));
     }
-    if (saved === "unknown-department") {
-      return { status: "invalid", errors: { department: true } };
-    }
-    return { status: "saved", employee: saved };
+    await save(uploaded);
   } catch (error) {
-    console.error(error);
-    return { status: "failed" };
+    await removeFiles(uploaded.flat());
+    throw error;
   }
 }
 
-/** The user shown in the request popup. Null when the profile cannot be loaded. */
-export async function loadProfile(): Promise<Profile | null> {
-  try {
-    return await getProfile();
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
+export type RequestCoursesErrors = { files?: true; note?: true };
+
+/** One request for each chosen course. The fields of a course end with its ID. */
+export async function requestCourses(
+  form: FormData,
+): Promise<SaveResult<RequestCoursesErrors>> {
+  return runSave<RequestCoursesErrors>(async () => {
+    const ids = [...new Set(form.getAll("course").map(Number))];
+    const types = await listAttachmentTypes();
+    const groups = ids.map((id) => readFiles(form, `files-${id}`));
+    const notes = ids.map((id) => readNote(form, `note-${id}`));
+    if (notes.some((note) => (note?.length ?? 0) > maxNoteLength))
+      return { note: true };
+    for (const files of groups) {
+      if (await checkFiles(files, types)) return { files: true };
+    }
+    await saveWithFiles(groups, (uploaded) =>
+      insertRequests(
+        ids.map((course, index): RequestItem => ({
+          course,
+          note: notes[index],
+          files: uploaded[index],
+        })),
+      ),
+    );
+  });
+}
+
+/** An employee's or a supervisor's idea for a new course. */
+export async function suggestCourse(
+  form: FormData,
+): Promise<SaveResult<CourseErrors>> {
+  return runSave<CourseErrors>(async () => {
+    const { errors, course } = validateCourse(form);
+    if (hasErrors(errors)) return errors;
+    const files = readFiles(form, "files");
+    if (await checkFiles(files, await listAttachmentTypes()))
+      return { files: true };
+    await saveWithFiles([files], ([uploaded]) =>
+      insertSuggestion(course, readNote(form), uploaded),
+    );
+  });
+}
+
+/** The manager's course is published at once. Without an ID it is a new one. */
+export async function publishCourse(
+  id: number | null,
+  locale: string,
+  form: FormData,
+): Promise<SaveResult<CourseErrors>> {
+  return runSave<CourseErrors>(async () => {
+    const { errors, course } = validateCourse(form);
+    const chosen = validateAudience(form);
+    const found = { ...errors, ...chosen.errors };
+    if (hasErrors(found) || !chosen.audience) return found;
+    await saveCourse(
+      course,
+      chosen.audience,
+      id,
+      hasLocale(locale) ? locale : defaultLocale,
+    );
+  });
+}
+
+export async function deleteCourse(id: number): Promise<ActionResult> {
+  return runAction(() => removeCourse(id));
+}
+
+/** An approved suggestion also needs its audience. */
+export async function decideRequest(
+  id: number,
+  approve: boolean,
+  needsAudience: boolean,
+  form: FormData,
+): Promise<SaveResult<CourseErrors>> {
+  return runSave<CourseErrors>(async () => {
+    const note = readNote(form);
+    if ((note?.length ?? 0) > maxNoteLength) return { note: true };
+    const chosen = needsAudience ? validateAudience(form) : null;
+    if (chosen && !chosen.audience) return chosen.errors;
+    const result = await saveDecision(id, approve, note, chosen?.audience ?? null);
+    if (result === "failed") throw new Error(`Request ${id} was already decided`);
+  });
 }
 
 /** Without an ID it adds a department. */
@@ -175,9 +195,7 @@ export async function submitDepartment(
 
   try {
     const saved = await saveDepartment(department, id);
-    if (saved === "taken") {
-      return { status: "invalid", errors: { taken: true } };
-    }
+    if (saved === "taken") return { status: "invalid", errors: { taken: true } };
     refresh();
     return { status: "saved", department: saved };
   } catch (error) {
@@ -186,53 +204,10 @@ export async function submitDepartment(
   }
 }
 
-/** The departments offered in the employee popup. Null when they cannot be loaded. */
-export async function loadDepartments(): Promise<Department[] | null> {
+export async function deleteDepartment(id: number): Promise<DepartmentRemoval> {
   try {
-    return await listDepartments();
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
-/**
- * A manager's course is saved at once. A supervisor's course waits for a manager.
- * Without an ID it is a new course.
- */
-export async function submitCourse(
-  id: number | null,
-  form: FormData,
-): Promise<SaveResult<CourseErrors>> {
-  const { errors, course } = validateCourse(form, getToday());
-  if (!course) return { status: "invalid", errors };
-
-  try {
-    const profile = await getProfile();
-    if (profile?.role === "manager") {
-      await saveCourseDetails(course, id);
-    } else if (profile?.role === "supervisor") {
-      if ((await insertCourseChange(course, id)) === "waiting") {
-        return { status: "invalid", errors: { waiting: true } };
-      }
-    } else {
-      return { status: "failed" };
-    }
+    const result = await removeDepartment(id);
     refresh();
-    return { status: "saved" };
-  } catch (error) {
-    console.error(error);
-    return { status: "failed" };
-  }
-}
-
-/** Runs a one-click change, then reloads the lists. */
-async function runAction(
-  change: () => Promise<ActionResult>,
-): Promise<ActionResult> {
-  try {
-    const result = await change();
-    if (result === "done") refresh();
     return result;
   } catch (error) {
     console.error(error);
@@ -240,28 +215,35 @@ async function runAction(
   }
 }
 
-export async function deleteCourse(id: number): Promise<ActionResult> {
-  return runAction(() => removeCourse(id));
+export async function createEmployee(
+  form: FormData,
+): Promise<CreateEmployeeResult> {
+  const { errors, employee } = validateEmployee(form);
+  if (!employee) return { status: "invalid", errors };
+
+  try {
+    const saved = await insertEmployee(employee);
+    if (saved === "taken")
+      return { status: "invalid", errors: { idTaken: true } };
+    if (saved === "unknown-department")
+      return { status: "invalid", errors: { department: true } };
+    return { status: "saved", employee: saved };
+  } catch (error) {
+    console.error(error);
+    return { status: "failed" };
+  }
 }
 
-export async function deleteDepartment(id: number): Promise<ActionResult> {
-  return runAction(() => removeDepartment(id));
+export async function submitAttachmentTypes(
+  form: FormData,
+): Promise<SaveResult<AttachmentSettingErrors>> {
+  return runSave<AttachmentSettingErrors>(async () => {
+    const { errors, types } = validateAttachmentTypes(form);
+    if (hasErrors(errors)) return errors;
+    await saveAttachmentTypes(types);
+  });
 }
 
-/** The ID is as shown in the list, such as "TR-1013". */
-export async function decideRequest(
-  id: string,
-  approve: boolean,
-): Promise<ActionResult> {
-  const number = Number(id.replace("TR-", ""));
-  return runAction(() =>
-    setRequestStatus(number, approve ? "approved" : "rejected"),
-  );
-}
-
-export async function decideCourseChange(
-  id: number,
-  approve: boolean,
-): Promise<ActionResult> {
-  return runAction(() => setChangeStatus(id, approve ? "approved" : "rejected"));
+export async function readNotifications(): Promise<ActionResult> {
+  return runAction(markAllRead);
 }

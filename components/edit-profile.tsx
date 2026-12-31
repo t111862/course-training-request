@@ -40,6 +40,10 @@ export function EditProfile({
     onSaved: () => setIsSaved(true),
   });
 
+  // An archived department is not in the list of open ones.
+  const choices = departments.some(({ en }) => en === profile.department.en)
+    ? departments
+    : [profile.department, ...departments];
   // The department decides which employees a supervisor sees, so it stays.
   const keepsDepartment = profile.role === "supervisor";
 
@@ -55,7 +59,7 @@ export function EditProfile({
         locale={locale}
         labels={account}
         errors={errors}
-        departments={keepsDepartment ? [profile.department] : departments}
+        departments={keepsDepartment ? [profile.department] : choices}
         departmentHint={keepsDepartment ? labels.fixedDepartment : undefined}
         profile={profile}
       />

@@ -14,7 +14,7 @@ type FieldProps = {
   labels: Dictionary["account"];
   errors: ProfileErrors;
   /** Fills in the field when the profile is edited. */
-  profile?: Profile;
+  profile?: Pick<Profile, "name" | "department" | "extension">;
 };
 
 type DepartmentFieldsProps = FieldProps & {

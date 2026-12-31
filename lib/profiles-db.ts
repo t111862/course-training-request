@@ -17,7 +17,8 @@ type ProfileRecord = {
   role: Role;
   photo_path: string | null;
   created_at: string;
-  departments: DepartmentRecord;
+  previous_login_at: string | null;
+  departments: DepartmentRecord & { archived_at: string | null };
 };
 
 async function getUser() {
@@ -27,7 +28,7 @@ async function getUser() {
 }
 
 /**
- * The signed-in user's profile. Null when signed out or when the account is deleted.
+ * The signed-in user's profile. Null when the session is not ready.
  * Loaded once per page, however many components ask for it.
  */
 export const getProfile = cache(async (): Promise<Profile | null> => {
@@ -36,7 +37,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select(`employee_id, name, extension, role, photo_path, created_at, departments (${departmentColumns})`)
+    .select(`employee_id, name, extension, role, photo_path, created_at, previous_login_at, departments (${departmentColumns}, archived_at)`)
     .eq("id", claims.sub)
     .maybeSingle<ProfileRecord>();
   if (error) throw new Error(`Could not load the profile: ${error.message}`);
@@ -47,20 +48,14 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     displayName: translateName(data.name),
     email: claims.email ?? "",
     department: toDepartment(data.departments),
+    isArchived: data.departments.archived_at !== null,
     extension: data.extension,
     role: data.role,
     photo: data.photo_path,
     createdAt: data.created_at,
+    lastLoginAt: data.previous_login_at,
   };
 });
-
-/** When the user last typed the password. Kept by Supabase Auth. */
-export async function getLastSignIn(): Promise<string | null> {
-  const supabase = await getSupabase();
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw new Error(`Could not load the last sign-in: ${error.message}`);
-  return data.user.last_sign_in_at ?? null;
-}
 
 /** The database updates `modification_at` and the employee record by itself. */
 export async function updateProfile(

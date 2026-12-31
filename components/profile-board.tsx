@@ -17,7 +17,7 @@ type ProfileBoardProps = { locale: Locale; dictionary: Dictionary };
 export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
   await io();
 
-  const { profile: labels, account, add, roles } = dictionary;
+  const { profile: labels, account, common, roles } = dictionary;
   let profile: Profile | null = null;
   let departments: Department[] = [];
   try {
@@ -44,7 +44,7 @@ export async function ProfileBoard({ locale, dictionary }: ProfileBoardProps) {
           locale={locale}
           labels={labels.remove}
           passwordLabel={account.password}
-          closeLabel={add.close}
+          closeLabel={common.close}
         />
       </div>
     </div>

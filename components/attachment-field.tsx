@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { FileButton } from "@/components/file-button";
 import { maxAttachments, type AttachmentType } from "@/data/attachments";
 import type { Dictionary } from "@/dictionaries/en";
@@ -26,6 +27,7 @@ export function AttachmentField({
   labels,
   onChange,
 }: AttachmentFieldProps) {
+  const id = useId();
   const limits = types.map(({ extension, maxKb }) =>
     labels.limit
       .replace("{type}", extension.toUpperCase())
@@ -47,15 +49,15 @@ export function AttachmentField({
   return (
     <div
       role="group"
-      aria-labelledby="files-label"
-      aria-describedby="files-note"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-note`}
       className="grid min-w-0 justify-items-start gap-2"
     >
       <div>
-        <p id="files-label" className="font-medium">
+        <p id={`${id}-label`} className="font-medium">
           {labels.title}
         </p>
-        <p id="files-note" className="text-sm text-muted">
+        <p id={`${id}-note`} className="text-sm text-muted">
           {hint}
         </p>
       </div>

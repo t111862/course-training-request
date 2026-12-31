@@ -1,10 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { canRequest } from "@/data/profile";
+import { isPasswordOf } from "@/lib/accounts-db";
 import { maxPhotoBytes } from "@/lib/photo";
-import { deletePhotoFile, removePhoto, replacePhoto } from "@/lib/photos-db";
+import { removePhoto, replacePhoto } from "@/lib/photos-db";
 import { getProfile, updateProfile } from "@/lib/profiles-db";
 import type { ActionResult, SaveResult } from "@/lib/save-result";
+import { getSecondsLeft } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
 import { hasContentOf } from "@/lib/validate-attachments";
 import {
@@ -118,37 +121,86 @@ export async function deletePhoto(): Promise<ActionResult> {
   }
 }
 
-/** Signs out on this device only. */
-export async function signOut(): Promise<void> {
-  const supabase = await getSupabase();
-  const { error } = await supabase.auth.signOut({ scope: "local" });
-  if (error) console.error(error);
+export type PasskeyResult = "ok" | "wrong" | "locked" | "signed-out" | "failed";
+
+/** Opens the session for 1 hour. After three wrong tries it is signed out. */
+export async function sendPasskey(form: FormData): Promise<PasskeyResult> {
+  try {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc("verify_passkey", {
+      passkey: String(form.get("passkey") ?? ""),
+    });
+    if (error) throw error;
+    const result = data as PasskeyResult;
+    if (result === "locked" || result === "signed-out") {
+      await supabase.auth.signOut({ scope: "local" });
+    }
+    return result;
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
 }
 
-/** Needs the password again. The database checks that it was just typed. */
+/** Signs out on this device only. */
+export async function signOut(timedOut = false): Promise<void> {
+  const supabase = await getSupabase();
+  const { error } = await supabase.rpc("end_session", { timed_out: timedOut });
+  if (error) console.error(error);
+  // The session is already gone. This clears the cookies.
+  await supabase.auth.signOut({ scope: "local" });
+}
+
+/** Another tab may have resumed the session. Null when the server cannot tell. */
+export async function loadSecondsLeft(): Promise<number | null> {
+  try {
+    return await getSecondsLeft();
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/** Another hour. Returns its seconds, or 0 when the session was already over. */
+export async function resumeSession(): Promise<number> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.rpc("resume_session");
+  if (error) throw new Error(`Could not resume the session: ${error.message}`);
+  if (!data) return 0;
+  // A new token as well, because the old one lasts an hour too.
+  const { error: refreshError } = await supabase.auth.refreshSession();
+  if (refreshError) console.error(refreshError);
+  return Math.floor((Date.parse(data as string) - Date.now()) / 1000);
+}
+
+export type DeleteAccountErrors = { password?: true; needed?: true };
+
+/** Needs the password again. The database checks it. */
 export async function deleteAccount(
   form: FormData,
-): Promise<SaveResult<{ password?: true }>> {
+): Promise<SaveResult<DeleteAccountErrors>> {
   const password = readPassword(form);
   if (!password) return { status: "invalid", errors: { password: true } };
 
   try {
-    const supabase = await getSupabase();
-    const { data } = await supabase.auth.getClaims();
-    const email = data?.claims.email;
-    if (!email) return { status: "failed" };
-
-    const login = await supabase.auth.signInWithPassword({ email, password });
-    if (login.error?.code === "invalid_credentials")
-      return { status: "invalid", errors: { password: true } };
-    if (login.error) throw login.error;
-
-    // The photo goes first: without the account nobody may remove it.
     const profile = await getProfile();
-    if (profile?.photo) await deletePhotoFile(profile.photo);
+    if (!profile) return { status: "failed" };
+    if (!(await isPasswordOf(profile.email, password)))
+      return { status: "invalid", errors: { password: true } };
 
-    const { error } = await supabase.rpc("delete_own_account");
+    const supabase = await getSupabase();
+    // The photo goes first: without the account nobody may remove it.
+    // The manager and the last admin stay, and keep their photo.
+    if (profile.photo && canRequest(profile.role))
+      await removePhoto(profile.photo);
+    const { data, error } = await supabase.rpc("delete_own_account", {
+      password,
+    });
     if (error) throw error;
+    if (data === "wrong")
+      return { status: "invalid", errors: { password: true } };
+    if (data === "needed") return { status: "invalid", errors: { needed: true } };
+    if (data !== "done") return { status: "failed" };
     // Clears the cookies. The account's sessions are already gone.
     await supabase.auth.signOut({ scope: "local" });
     return { status: "saved" };

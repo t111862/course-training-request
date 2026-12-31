@@ -1,4 +1,4 @@
-import { formatDate, formatDay, formatMonth } from "@/lib/format";
+import { formatDate, formatDay, formatMonth, formatWeekday } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 
 type DateTileProps = { date: string; label: string; locale: Locale };
@@ -21,6 +21,9 @@ export function DateTile({ date, label, locale }: DateTileProps) {
       </span>
       <span aria-hidden="true" className="block text-sm">
         {formatMonth(date, locale)}
+      </span>
+      <span aria-hidden="true" className="block text-xs">
+        {formatWeekday(date, locale, "short")}
       </span>
     </div>
   );

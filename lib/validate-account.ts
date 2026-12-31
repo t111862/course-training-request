@@ -43,6 +43,13 @@ function readText(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim();
 }
 
+export function isStrongEnough(password: string) {
+  return (
+    password.length >= minPasswordLength &&
+    new TextEncoder().encode(password).length <= maxPasswordBytes
+  );
+}
+
 /** Passwords are kept exactly as typed, spaces included. */
 export function readPassword(form: FormData) {
   return String(form.get("password") ?? "");
@@ -88,12 +95,7 @@ export function validateSignUp(form: FormData): {
   const { password } = credentials.value;
   const errors: SignUpErrors = { ...profile.errors };
   if (credentials.errors.email) errors.email = true;
-  if (
-    password.length < minPasswordLength ||
-    new TextEncoder().encode(password).length > maxPasswordBytes
-  ) {
-    errors.password = true;
-  }
+  if (!isStrongEnough(password)) errors.password = true;
   return { errors, value: { ...credentials.value, ...profile.value } };
 }
 

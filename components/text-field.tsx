@@ -6,17 +6,25 @@ type TextFieldProps = ComponentProps<"input"> & {
   label: string;
   hint?: string;
   error?: string;
+  /** Shown after the label. Without it the field is mandatory. */
+  optional?: string;
 };
 
-export function TextField({ label, hint, error, ...input }: TextFieldProps) {
-  const id = `field-${input.name}`;
+export function TextField({
+  label,
+  hint,
+  error,
+  optional,
+  ...input
+}: TextFieldProps) {
+  const id = input.id ?? `field-${input.name}`;
 
   return (
-    <FormField id={id} label={label} hint={hint} error={error}>
+    <FormField id={id} label={optional ? `${label} (${optional})` : label} hint={hint} error={error}>
       <input
         {...input}
         id={id}
-        aria-required="true"
+        aria-required={!optional}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}-note` : undefined}
         className={controlStyles}

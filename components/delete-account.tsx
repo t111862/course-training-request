@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { deleteAccount } from "@/app/account-actions";
+import {
+  deleteAccount,
+  type DeleteAccountErrors,
+} from "@/app/account-actions";
 import { FormAlert } from "@/components/form-alert";
 import { Modal } from "@/components/modal";
 import { SubmitButton } from "@/components/submit-button";
@@ -63,9 +66,7 @@ function DeleteAccountForm({
   passwordLabel,
   onClose,
 }: DeleteAccountFormProps) {
-  const { errors, saveFailed, isSaving, handleSubmit } = useSaveForm<{
-    password?: true;
-  }>({
+  const { errors, saveFailed, isSaving, handleSubmit } = useSaveForm<DeleteAccountErrors>({
     fields: ["password"],
     validate: (form) => (readPassword(form) ? {} : { password: true }),
     save: deleteAccount,
@@ -82,6 +83,7 @@ function DeleteAccountForm({
         label={passwordLabel}
         error={errors.password && labels.wrongPassword}
       />
+      {errors.needed && <FormAlert message={labels.needed} />}
       {saveFailed && <FormAlert message={labels.failed} />}
       <div className="flex flex-col gap-3 sm:flex-row">
         <SubmitButton

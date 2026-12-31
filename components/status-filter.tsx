@@ -1,6 +1,6 @@
 import { requestStatuses, type TrainingRequest } from "@/data/requests";
 import type { Dictionary } from "@/dictionaries/en";
-import type { StatusFilterValue } from "@/lib/filter-requests";
+import { filterByStatus, type StatusFilterValue } from "@/lib/filter-requests";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 
@@ -10,9 +10,9 @@ type StatusFilterProps = {
   requests: TrainingRequest[];
   locale: Locale;
   dictionary: Dictionary;
+  /** Adds the requests that wait for the user's decision. */
+  canDecide: boolean;
 };
-
-const options: StatusFilterValue[] = ["all", ...requestStatuses];
 
 export function StatusFilter({
   value,
@@ -20,7 +20,19 @@ export function StatusFilter({
   requests,
   locale,
   dictionary,
+  canDecide,
 }: StatusFilterProps) {
+  const options: StatusFilterValue[] = [
+    "all",
+    ...(canDecide ? (["mine"] as const) : []),
+    ...requestStatuses,
+  ];
+  const labels = {
+    ...dictionary.status,
+    all: dictionary.filters.all,
+    mine: dictionary.requests.waitingForMe,
+  };
+
   return (
     <div
       role="group"
@@ -28,10 +40,7 @@ export function StatusFilter({
       className="flex flex-wrap gap-2"
     >
       {options.map((option) => {
-        const count =
-          option === "all"
-            ? requests.length
-            : requests.filter((item) => item.status === option).length;
+        const count = filterByStatus(requests, option).length;
 
         return (
           <button
@@ -39,9 +48,9 @@ export function StatusFilter({
             type="button"
             aria-pressed={option === value}
             onClick={() => onChange(option)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:border-brand aria-pressed:border-fill aria-pressed:bg-fill aria-pressed:text-white"
           >
-            {option === "all" ? dictionary.filters.all : dictionary.status[option]}
+            {labels[option]}
             <span className="tabular-nums">{formatNumber(count, locale)}</span>
           </button>
         );
